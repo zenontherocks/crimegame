@@ -115,9 +115,16 @@ export function reduceWanted(g: Game, by: number, why: string) {
   g.toast(`${why} — ${'★'.repeat(lv)}`, 'good');
 }
 
-export interface CrimeOpts { victim?: Character | null; report?: boolean; noise?: number; heat?: number; stars?: number; car?: import('../entities/vehicle').Vehicle | null }
+export interface CrimeOpts {
+  victim?: Character | null; report?: boolean; noise?: number; heat?: number; stars?: number;
+  car?: import('../entities/vehicle').Vehicle | null;
+  /** The police already know (the victim is an officer). */
+  known?: boolean;
+}
 
-let lastAssault = -10;
+/** Repeated blows in one fight count as one crime (per type, 3 s). */
+const THROTTLED = new Set(['assault', 'assault_police', 'vehicular_assault']);
+const lastOf = new Map<string, number>();
 
 /**
  * Commit a crime at (x, y). Officers who see it raise wanted at once; civilians who see it flee and phone it in.
@@ -126,9 +133,9 @@ let lastAssault = -10;
 export function crime(g: Game, type: string, x: number, y: number, o: CrimeOpts = {}): boolean {
   const def = H.crimes[type];
   if (!def) return false;
-  if (type === 'assault' || type === 'vehicular_assault') {
-    if (g.realTime - lastAssault < 3) return false;
-    lastAssault = g.realTime;
+  if (THROTTLED.has(type)) {
+    if (g.realTime - (lastOf.get(type) ?? -10) < 3) return false;
+    lastOf.set(type, g.realTime);
   }
   const dIdx = g.district(x, y);
   const dDef = g.city.districts[dIdx];
@@ -140,7 +147,7 @@ export function crime(g: Game, type: string, x: number, y: number, o: CrimeOpts 
   const p = g.player;
   const range = sightRange(g, p) * 1.1;
   const noise = o.noise ?? 0;
-  let copSaw = false;
+  let copSaw = !!o.known;
   const witnesses: Character[] = [];
   for (const c of g.near(x, y, Math.max(range, noise))) {
     if (c === p || c.kind === 'crew' || c.isDown || c.despawn || c === o.victim) continue;
@@ -163,7 +170,7 @@ export function crime(g: Game, type: string, x: number, y: number, o: CrimeOpts 
   for (const w of witnesses) startWitness(g, w, stars, x, y, def.label);
   if (o.report && o.victim && !copSaw && !o.victim.isDown) startWitness(g, o.victim, stars, x, y, def.label, true);
   if (o.car && seen) o.car.hot = true;
-  g.emit('crime', { type, x, y, seen, district: dIdx });
+  g.emit('crime', { type, x, y, seen, district: dIdx, stars });
   return seen;
 }
 

@@ -70,6 +70,14 @@ export class Character {
   keeper = false;
   home: { x: number; y: number } | null = null;
   invulnerable = false;
+  /** Patrol partner this officer follows. */
+  leader: Character | null = null;
+  /** Police: the cruiser this officer arrived in. */
+  car: Vehicle | null = null;
+  /** Spawned for a pursuit (leaves when wanted clears). */
+  dispatched = false;
+  /** Already pickpocketed / rummaged. */
+  looted = false;
 
   constructor(kind: CharKind, archetype: string, x: number, y: number, look: Look) {
     this.kind = kind; this.archetype = archetype; this.x = x; this.y = y; this.look = look;

@@ -1,7 +1,8 @@
 // Shared driving behaviour: lane following for traffic and patrols, pursuit steering and obstacle sensing.
 import type { Game } from '../game/game';
 import type { Vehicle } from '../entities/vehicle';
-import { laneOut } from '../world/city';
+import { laneOut, nearestNode } from '../world/city';
+import { roadPath } from '../world/nav';
 import { angleDiff, clamp } from '../core/math';
 import { SOLID } from '../world/tiles';
 
@@ -110,5 +111,45 @@ export function unstick(v: Vehicle, dt: number, wantMoving: boolean): boolean {
     if (v.stuck > 2.6) v.stuck = 0;
     return true;
   }
+  return false;
+}
+
+/**
+ * Drive along the road graph towards a point, then straight to it; brakes to a stop within `arrive` units.
+ * Returns true once stopped there. Used by the Wheelman's Getaway car and similar errands.
+ */
+export function roadSeek(g: Game, v: Vehicle & { seekT?: number }, tx: number, ty: number, dt: number, cruise: number, arrive = 60): boolean {
+  const d = Math.hypot(tx - v.x, ty - v.y);
+  if (d < arrive) {
+    v.input.throttle = 0; v.input.brake = 1; v.input.steer = 0; v.input.handbrake = v.speed < 20;
+    return v.speed < 15;
+  }
+  let ax = tx, ay = ty, want = cruise;
+  if (d > 220 || !g.los(v.x, v.y, tx, ty)) {
+    v.seekT = (v.seekT ?? 0) - dt;
+    if (v.seekT <= 0 || !v.path.length) {
+      v.seekT = 1.5;
+      const a = nearestNode(g.city, v.x, v.y), b = nearestNode(g.city, tx, ty);
+      v.path = roadPath(g.city, a.id, b.id) ?? [];
+      if (v.path.length > 1 && Math.hypot(g.city.nodes[v.path[0]].x - v.x, g.city.nodes[v.path[0]].y - v.y) < 90) v.path.shift();
+    }
+    while (v.path.length) {
+      const n = g.city.nodes[v.path[0]];
+      if (Math.hypot(n.x - v.x, n.y - v.y) < 46) v.path.shift(); else break;
+    }
+    if (v.path.length) {
+      const n = g.city.nodes[v.path[0]];
+      ax = n.x; ay = n.y;
+      if (Math.abs(angleDiff(v.angle, Math.atan2(ay - v.y, ax - v.x))) > 0.9) want = Math.min(want, 110);
+      if (Math.hypot(ax - v.x, ay - v.y) < 140 && v.path.length > 1) want = Math.min(want, 150);
+    }
+  } else {
+    want = clamp((d - arrive) * 1.4, 25, cruise);
+  }
+  steerTo(v, ax, ay, want);
+  const ob = obstacleAhead(g, v, 50);
+  if (ob < 36) { v.input.throttle *= 0.3; if (ob < 16) v.input.brake = 1; }
+  v.input.steer = clamp(v.input.steer + whiskers(g, v) * 0.6, -1, 1);
+  if (unstick(v, dt, want > 30)) v.path = [];
   return false;
 }

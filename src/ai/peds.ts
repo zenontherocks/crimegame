@@ -7,7 +7,7 @@ import { clamp } from '../core/math';
 const MAX_PEDS = 70;
 const KEEPER_KINDS = new Set(['corner_store', 'liquor', 'diner', 'jewelry', 'shop', 'hardware', 'armory', 'outfitter']);
 
-function pedTile(g: Game, tx: number, ty: number): boolean {
+export function pedTile(g: Game, tx: number, ty: number): boolean {
   const c = g.city;
   if (tx < 0 || ty < 0 || tx >= c.W || ty >= c.H) return false;
   const i = ty * c.W + tx;
@@ -25,11 +25,31 @@ export function spawnPed(g: Game, tx: number, ty: number): Character {
   c.run = 130 + Math.random() * 25;
   c.hp = c.maxHp = 50;
   c.brain = 'ped'; c.state = 'walk';
+  initWalker(g, c, tx, ty);
+  return g.addChar(c);
+}
+
+/** Prepare a character to walk the sidewalk graph from tile (tx, ty). */
+export function initWalker(g: Game, c: Character, tx: number, ty: number) {
   const dirs = [0, 1, 2, 3].filter((k) => pedTile(g, tx + DIR_X[k], ty + DIR_Y[k]));
   c.t2 = dirs.length ? dirs[Math.floor(Math.random() * dirs.length)] : 0;
   c.tile = ty * g.city.W + tx;
   c.gx = c.x; c.gy = c.y;
-  return g.addChar(c);
+}
+
+/** A random sidewalk tile (not a crosswalk) at distance [r0, r1] from (x, y); off-screen unless allowVisible. */
+export function sidewalkSpot(g: Game, x: number, y: number, r0: number, r1: number, allowVisible = false, district = -1, tries = 40): { tx: number; ty: number } | null {
+  const city = g.city, T = city.T;
+  for (let k = 0; k < tries; k++) {
+    const a = Math.random() * Math.PI * 2, r = r0 + Math.random() * (r1 - r0);
+    const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+    const tx = Math.floor(px / T), ty = Math.floor(py / T);
+    if (!pedTile(g, tx, ty) || city.tiles[ty * city.W + tx] === TILE.ROAD) continue;
+    if (district >= 0 && city.district[ty * city.W + tx] !== district) continue;
+    if (!allowVisible && g.cam.visible(px, py, 30)) continue;
+    return { tx, ty };
+  }
+  return null;
 }
 
 export function updatePeds(g: Game, dt: number) {
@@ -124,7 +144,7 @@ function thinkPed(g: Game, c: Character, dt: number) {
   walk(g, c, dt);
 }
 
-function resumeWalk(g: Game, c: Character) {
+export function resumeWalk(g: Game, c: Character) {
   const T = g.city.T;
   c.state = c.keeper ? 'keep' : 'walk';
   const tx = Math.floor(c.x / T), ty = Math.floor(c.y / T);
@@ -142,7 +162,8 @@ function resumeWalk(g: Game, c: Character) {
   }
 }
 
-function walk(g: Game, c: Character, dt: number) {
+/** Walk the sidewalk graph (used by pedestrians, patrol officers and gang patrols). */
+export function walk(g: Game, c: Character, dt: number) {
   const city = g.city, T = city.T, W = city.W;
   if (c.state === 'lost') {
     // wander towards the nearest sidewalk; despawn if hopeless

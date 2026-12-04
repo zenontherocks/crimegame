@@ -56,6 +56,8 @@ export class Vehicle {
   /** Brake light timer for rendering. */
   braking = false;
   bodyDamage = 0;
+  /** Cargo value paid on top of the car at a chop shop. */
+  cargo = 0;
 
   constructor(def: VehicleDef, x: number, y: number, angle: number, color: string, owner: VehicleOwner) {
     this.def = def; this.x = x; this.y = y; this.angle = angle; this.color = color; this.owner = owner;

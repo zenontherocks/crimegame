@@ -74,7 +74,7 @@ export function updateTraffic(g: Game, dt: number) {
   }
   for (const v of g.vehicles as AiCar[]) {
     if (v.despawn || v.wrecked) continue;
-    if (v.brain === 'traffic' || v.brain === 'patrol') driveLanes(g, v, dt);
+    if (v.brain === 'traffic') driveLanes(g, v, dt);
     else if (v.brain === 'flee') fleeDrive(g, v, dt);
   }
 }
@@ -126,7 +126,7 @@ export function driveLanes(g: Game, v: AiCar, dt: number) {
 }
 
 /** A driver who has been carjacked or spooked drives off fast and then despawns. */
-function fleeDrive(g: Game, v: AiCar, dt: number) {
+export function fleeDrive(g: Game, v: AiCar, dt: number) {
   if (!v.driver) { v.input.throttle = 0; v.input.brake = 1; return; }
   v.t += dt;
   v.input.throttle = 1; v.input.brake = 0; v.input.steer = Math.sin(v.t * 0.7) * 0.2;

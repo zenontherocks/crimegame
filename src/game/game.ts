@@ -18,9 +18,18 @@ import type { Vehicle } from '../entities/vehicle';
 import type { Career, Settings } from './career';
 import { DEFAULT_SETTINGS, partyMembers, traitMods } from './career';
 import { moveChar, separate, updateVehicles } from './physics';
-import { newNightLog, newWanted, type NightLog, type WantedState } from './session';
+import { newHeli, newNightLog, newWanted, type Heli, type NightLog, type WantedState } from './session';
 import type { Shot } from '../systems/combat';
 import { tierDef } from './career';
+import type { CrewMember } from './career';
+import type { Outcome } from '../data';
+import type { Building } from '../world/city';
+import type { NightFlags, Setback } from '../systems/night';
+import type { NightReport } from '../systems/report';
+import type { ActiveEncounter, DirectorState } from '../systems/encounters';
+import type { Run, Target } from '../systems/runner';
+import type { Card } from '../systems/interact';
+import type { MinigameSetup } from '../systems/rules';
 
 export interface GameEvents {
   hit: { target: Character; by: Character | null; dmg: number; ranged: boolean };
@@ -28,10 +37,14 @@ export interface GameEvents {
   enterVehicle: { c: Character; v: Vehicle; stolen: boolean };
   exitVehicle: { c: Character; v: Vehicle };
   gunshot: { by: Character; x: number; y: number };
-  crime: { type: string; x: number; y: number; seen: boolean; district: number };
+  crime: { type: string; x: number; y: number; seen: boolean; district: number; stars: number };
 }
 
 export interface Toast { id: number; text: string; kind: 'info' | 'good' | 'bad' | 'heat' | 'cash'; t: number }
+export interface Banner { id: number; title: string; sub: string; t: number }
+export type MinigameResult = 'fail' | 'success' | 'crit';
+/** A chop shop order taken from the Chop Order encounter: bring this model to any chop shop before dawn. */
+export interface ChopOrder { model: string; mult: number; rep: number; heat: number; district: number }
 
 let toastId = 1;
 const GRID = 96;
@@ -61,6 +74,52 @@ export class Game {
   log: NightLog = newNightLog();
   /** Party crew characters in the world this night. */
   party: Character[] = [];
+
+  // ---- per-night session state (reset by startNight in systems/session.ts)
+  heli: Heli = newHeli();
+  /** Flow field towards the player's last known position (police searching). */
+  copFlow!: FlowField;
+  copFlowT = 0;
+  nightFlags: NightFlags = { warned: false, overtime: false, ending: false };
+  lastReport: NightReport | null = null;
+  setback: Setback | null = null;
+  director!: DirectorState;
+  encounters: ActiveEncounter[] = [];
+  run: Run | null = null;
+  /** The opportunity card currently offered (bottom centre). */
+  card: Card | null = null;
+  chopOrder: ChopOrder | null = null;
+  /** Fingers' Quick Hands is primed. */
+  quickHands = false;
+  /** Crooked Cop tip: police shown on the minimap for the rest of the night. */
+  revealPolice = false;
+  /** Bribed a checkpoint: checkpoints wave you through for the rest of the night. */
+  wavedThrough = false;
+  /** Ability cooldowns by crew id (seconds). */
+  abilityCd: Record<string, number> = {};
+  /** Lookout's Scan: seconds left, radius and centre. */
+  scanT = 0; scanR = 0; scanX = 0; scanY = 0;
+  banners: Banner[] = [];
+  /** Ambient parked cars by parking spot index. */
+  parked = new Map<number, Vehicle>();
+  /** The car the player last got out of (for the garage). */
+  lastCar: Vehicle | null = null;
+  /** Name of the open modal screen (minigame, shop, safehouse, report...), null while playing. */
+  modal: string | null = null;
+
+  // ---- hooks wired by systems/index.ts and the UI
+  applyOutcome: (o: Outcome, t: Target, category: string, crit: boolean, name?: string) => void = () => {};
+  exitVehicle: (c: Character) => void = () => {};
+  placePlayerAtDoor: (b: Building) => void = () => {};
+  openMinigame: (s: MinigameSetup) => Promise<MinigameResult> = () => Promise.resolve('fail');
+  offerRecruit: (m: CrewMember, fee: number) => void = () => {};
+  openShop: (b: Building) => void = () => {};
+  openSafehouse: (b: Building) => void = () => {};
+  onNightEnd: ((r: NightReport, reason: string) => void) | null = null;
+  onSetback: ((s: Setback) => void) | null = null;
+  onCrowned: (() => void) | null = null;
+  onChopOrderFilled: (() => void) | null = null;
+  onForcedEncounter: ((e: ActiveEncounter) => void) | null = null;
 
   /** Seconds since 21:00 this night. */
   time = 0;
@@ -113,6 +172,7 @@ export class Game {
     this.cityR = new CityRenderer(this.city);
     this.mapImage = prerenderMap(this.city);
     this.flow = new FlowField(this.city, 64);
+    this.copFlow = new FlowField(this.city, 64);
     const T = this.city.T;
     this.cam.bounds = { x0: -T * 6, y0: -T * 6, x1: this.city.W * T + T * 6, y1: this.city.H * T + T * 6 };
   }
@@ -209,6 +269,13 @@ export class Game {
     if (this.toasts.length > 6) this.toasts.shift();
   }
   sound(name: string, x?: number, y?: number, vol = 1) { this.soundHook?.(name, x, y, vol); }
+  /** Centre-screen banner for big moments (tier up, showdown, captured district...). */
+  banner(title: string, sub = '') {
+    this.banners.push({ id: toastId++, title, sub, t: this.realTime });
+    if (this.banners.length > 3) this.banners.shift();
+    this.sound('banner');
+  }
+  modalOpen(): boolean { return this.modal !== null; }
 
   // Hooks implemented by systems (assigned in systems/index.ts)
   hitByCar: (c: Character, v: Vehicle, dmg: number) => void = () => {};

@@ -126,7 +126,8 @@ function pinched(g: Game) {
   clearWanted(g, 'Released.');
   g.wanted.level = 0;
   if (station) g.placePlayerAtDoor(station);
-  g.player.hp = Math.max(g.player.hp, playerMaxHp(c) * 0.5);
+  g.player.down = 0; g.player.stun = 0;
+  g.player.hp = Math.max(g.player.hp, Math.round(playerMaxHp(c) * 0.5));
   advanceHours(g, P.hours);
   g.paused = true;
   g.onSetback?.(g.setback);
@@ -153,7 +154,7 @@ function lightsOut(g: Game) {
   g.wanted.level = 0;
   despawnParty(g, true);
   if (clinic) g.placePlayerAtDoor(clinic);
-  g.player.down = 0;
+  g.player.down = 0; g.player.stun = 0;
   g.player.hp = Math.round(playerMaxHp(c) * LO.wakeHealthPct);
   advanceHours(g, LO.hours);
   g.paused = true;

@@ -12,6 +12,7 @@ export const BINDINGS = {
   alt1: ['Digit1', 'Numpad1'],
   alt2: ['Digit2', 'Numpad2'],
   alt3: ['Digit3', 'Numpad3'],
+  alt4: ['Digit4', 'Numpad4'],
   vehicle: ['KeyF'],
   cycle: ['KeyQ'],
   reload: ['KeyR'],

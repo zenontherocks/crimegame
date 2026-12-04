@@ -52,3 +52,7 @@ export function newNightLog(carried = 0): NightLog {
     bigScores: 0, headlines: [], carsStolen: 0, pinched: false, lightsOut: false, injured: [], jailed: [], encounters: 0,
   };
 }
+
+/** 5★ police helicopter: body position and spotlight centre. */
+export interface Heli { active: boolean; x: number; y: number; sx: number; sy: number; t: number; leaving: boolean }
+export function newHeli(): Heli { return { active: false, x: 0, y: 0, sx: 0, sy: 0, t: 0, leaving: false }; }
