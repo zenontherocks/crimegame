@@ -15,6 +15,9 @@ export function MinigameModal({ setup, resolve }: { setup: MinigameSetup; resolv
   const done = useRef(false);
   useEffect(() => {
     const g = game();
+    // automated tests (?debug=1) can read the running minigame
+    const dbg = (window as unknown as { __gc?: { mg?: Minigame | null } }).__gc;
+    if (dbg) dbg.mg = mg;
     const prev = g.input.onKey;
     const SCROLL = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
     g.input.onKey = (code, down, repeat) => (repeat ? SCROLL.includes(code) : mg.key(code, down) || SCROLL.includes(code));
@@ -57,7 +60,7 @@ export function MinigameModal({ setup, resolve }: { setup: MinigameSetup; resolv
         <div class="mg-goal">{mg.goal}</div>
         <canvas ref={ref} style={{ width: `${W}px`, height: `${H}px` }} />
         <div class={`mg-msg ${res ? res : ''}`}>
-          {res === 'crit' ? 'FLAWLESS! +25 % payout' : res === 'success' ? 'SUCCESS' : res === 'fail' ? 'FAILED' : mg.message}
+          {res === 'crit' ? 'FLAWLESS!' : res === 'success' ? 'SUCCESS' : res === 'fail' ? 'FAILED' : mg.message}
           {res && <span class="dim"> — {mg.message}</span>}
         </div>
         <div class="mg-foot">

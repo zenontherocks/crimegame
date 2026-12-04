@@ -27,7 +27,7 @@ export function crewCharacter(g: Game, m: CrewMember, x: number, y: number): Cha
   c.weapon = m.weapon || 'fists';
   c.mag = weaponStats(c).magazine;
   c.ring = '#4aa3ff';
-  c.badge = DATA.role[m.role].color;
+  c.badge = m.role; // role icon above the head (render/world.ts)
   c.brain = 'crew'; c.state = 'follow';
   return c;
 }

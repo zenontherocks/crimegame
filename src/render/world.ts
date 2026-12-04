@@ -286,12 +286,21 @@ function drawPeopleOverlays(g: Game, ctx: CanvasRenderingContext2D) {
       ctx.fillText('!', c.x, c.y - 20);
     }
     if (c.speechT > 0 && c.speech) drawSpeech(ctx, c);
-    if (c.badge && !c.isDown) {
-      ctx.font = '700 8px system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      const w = ctx.measureText(c.badge).width + 6;
-      ctx.fillRect(c.x - w / 2, c.y + 12, w, 10);
-      ctx.fillStyle = c.ring ?? '#fff'; ctx.fillText(c.badge, c.x, c.y + 17.5);
+    // crew: role badge above the head and the nickname below
+    const role = c.badge ? DATA.role[c.badge] : undefined;
+    if (role && !c.isDown) {
+      const bx = c.x, by = c.y - 18;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = role.color; ctx.beginPath(); ctx.arc(bx, by, 6.3, 0, TAU); ctx.fill();
+      ctx.save(); ctx.translate(bx - 4.5, by - 4.5); ctx.scale(9 / 24, 9 / 24);
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(iconPath(role.icon));
+      ctx.restore();
+      if (c.name) {
+        ctx.font = '700 8px system-ui, sans-serif';
+        const w = ctx.measureText(c.name).width + 6;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(c.x - w / 2, c.y + 11, w, 10);
+        ctx.fillStyle = '#cfe3ff'; ctx.fillText(c.name, c.x, c.y + 16.5);
+      }
     }
   }
 }

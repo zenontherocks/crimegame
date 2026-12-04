@@ -398,7 +398,7 @@ function succeed(g: Game, run: Run) {
   finishCommon(g, run);
   const enc = run.target.enc;
   const crit = run.played > 0 && run.crit;
-  if (crit) g.toast('Flawless! +25 % payout.', 'good');
+  if (crit) g.toast(run.approach.success.cash ? `Flawless! +${Math.round((DATA.progression.critPayoutMult - 1) * 100)} % payout.` : 'Flawless!', 'good');
   applyOutcome(g, run.approach.success, run.target, run.category, crit, run.name);
   if (enc) {
     g.log.encounters++; g.career.stats.encounters++;

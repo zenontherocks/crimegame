@@ -9,6 +9,7 @@ import { latestSlot, loadSettings, saveCareer, saveSettings } from '../game/save
 import { newNightLog, newWanted } from '../game/session';
 import { installSystems } from '../systems';
 import { startNight } from '../systems/spawn';
+import { focusOf, spawnSpecific } from '../systems/encounters';
 import { clearWanted, policeSeePlayer } from '../systems/heat';
 import { AudioEngine } from '../audio/audio';
 import { Fx } from '../render/fx';
@@ -251,7 +252,7 @@ export function startApp(canvas: HTMLCanvasElement, root: HTMLElement) {
   window.addEventListener('pointerdown', unlock, { capture: true });
   if (new URLSearchParams(location.search).has('debug')) {
     (window as unknown as { __gc: unknown }).__gc = {
-      g, ui, DATA, loadGame, beginNight, newCareer, saveCareer, show,
+      g, ui, DATA, loadGame, beginNight, newCareer, saveCareer, show, spawnSpecific: (what: string) => spawnSpecific(g, what), focusOf,
       press: (code: string, ms = 60) => { g.input.inject(code, true); setTimeout(() => g.input.inject(code, false), ms); },
       hold: (code: string, down: boolean) => g.input.inject(code, down),
     };
