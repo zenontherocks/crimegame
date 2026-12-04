@@ -76,7 +76,7 @@ const NAMES: Record<string, string[]> = {
   casino: ['The Gilded Ace', 'Lucky Seven'],
   arcade: ['Pixel Palace', 'Hi-Score Arcade'],
   jewelry: ['{n} & Sons Jewelers', 'Sterling Fine Jewelry', 'Gem Vault', 'Calder Diamonds'],
-  bank: ['First Calder Bank', 'Harbor Savings & Loan', 'Calder Trust'],
+  bank: ['Calder Savings & Trust', 'Harbor Savings & Loan', 'Calder Trust'],
   police: ['CPD 1st Precinct', 'CPD 4th Precinct', 'CPD 6th Precinct'],
   clinic: ['St. Brigid Clinic', 'All-Night Clinic', 'Calder Free Clinic'],
   shop: ['Pawn', 'Laundromat', 'Pharmacy', 'Bakery', 'Tailor', 'Records', 'Barber', 'Electronics', 'Shoes', 'Florist', 'Butcher', 'Noodles', 'Pizza', 'Phones', 'Tattoo', 'Video', 'Thrift', 'Bodega', 'Dry Cleaning', 'Bookmaker'],
@@ -431,7 +431,8 @@ export function generateCity(seed: string): City {
   const parking: ParkingSpot[] = [];
   const props: Prop[] = [];
   const nameUse = new Map<string, number>();
-  const pickName = (kind: string): string => {
+  const pickName = (kind: string, style: string): string => {
+    if (kind === 'bank') return style === 'financial' ? NAMES.bank[0] : NAMES.bank[1];
     const shop = SHOP_FOR_KIND[kind];
     if (shop && kind !== 'bar') return DATA.shop[shop].name;
     if (kind === 'safehouse') return 'Safehouse';
@@ -494,7 +495,7 @@ export function generateCity(seed: string): City {
     const neonKinds = ['club', 'bar', 'casino', 'arcade', 'diner', 'liquor'];
     const b: Building = {
       id, kind: l.kind, district: l.d, x: rx, y: ry, w: rw, h: rh, door,
-      name: pickName(l.kind), roof: rng.pick(def.palette.roofs),
+      name: pickName(l.kind, def.style), roof: rng.pick(def.palette.roofs),
       height: rng.int(spec.height[0], spec.height[1]),
       shop: SHOP_FOR_KIND[l.kind] ?? null, service: l.service,
       neon: neonKinds.includes(l.kind) && (def.style === 'nightlife' || rng.chance(0.5)) ? rng.pick(NEON) : null,
