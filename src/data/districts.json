@@ -60,7 +60,7 @@
       "id": "dockside", "name": "Dockside", "cell": [2, 1], "position": "SE", "style": "docks",
       "styleLabel": "Docks: warehouses, container yards, piers",
       "wealth": 0.95, "police": 0.75, "heatDecay": 15, "startHeat": 8, "faction": "rust_saints",
-      "blockSize": [16, 22], "pedDensity": 0.6, "trafficDensity": 0.9,
+      "blockSize": [14, 19], "pedDensity": 0.6, "trafficDensity": 0.9,
       "safehouse": { "unlock": "capture" },
       "services": { "safehouse": 1, "hq": 1, "armory": 1, "chop_shop": 1, "bar": 2, "diner": 1, "corner_store": 1 },
       "mix": { "warehouse": 6, "shop": 1 },
