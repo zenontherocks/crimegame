@@ -49,8 +49,6 @@ export interface Career {
   resume: { time: number; carried: number; safehouse: number; hp: number } | null;
   /** Per-building fixed-encounter cooldown: building id -> night it is available again. */
   cooldowns: Record<string, number>;
-  /** Recruits waiting at the bar from "Ask around". */
-  pending: string[];
   counter: number;
 }
 
@@ -70,13 +68,13 @@ export function newCareer(opts: { slot: number; seed: string; gangName: string; 
     version: SAVE_VERSION, slot: opts.slot, seed: opts.seed, night: 1,
     gang: { name: opts.gangName.trim() || 'The Nobodies', color: opts.color },
     player: {
-      attrs: { ...p.startingAttributes }, points: 0, hp: p.player.baseHp, banked: p.economy.startingCash, rep: 0,
+      attrs: { ...p.startingAttributes }, points: 0, hp: p.player.baseHp + p.attributeEffects.brawnHp * p.startingAttributes.brawn, banked: p.economy.startingCash, rep: 0,
       weapons: ['fists'], ammo: {}, items: { ...p.economy.startingItems },
       outfit: 'outfit_street', outfits: ['outfit_street'], equipped: 'fists', armor: 0,
     },
     crew: [], party: [], districts, factions, rackets: [], upgrades: [], flags: {}, garage: null,
     stats: { nights: 0, earned: 0, scores: 0, carsStolen: 0, carsChopped: 0, pinched: 0, lightsOut: 0, encounters: 0, recruits: 0, biggestScore: 0, heistsDone: 0, bossesBeaten: 0 },
-    crowned: false, createdAt: Date.now(), savedAt: Date.now(), resume: null, cooldowns: {}, pending: [], counter: 0,
+    crowned: false, createdAt: Date.now(), savedAt: Date.now(), resume: null, cooldowns: {}, counter: 0,
   };
 }
 
@@ -128,8 +126,9 @@ export function crewWage(m: CrewMember): number {
   for (const t of traitMods(m)) if (t.wageMult) w *= t.wageMult;
   return Math.round(w);
 }
+/** Tonight's party: listed, ready crew, at most the tier's party size. */
 export function partyMembers(c: Career): CrewMember[] {
-  return c.party.map((id) => c.crew.find((m) => m.id === id)).filter((m): m is CrewMember => !!m && m.status === 'ready');
+  return c.party.map((id) => c.crew.find((m) => m.id === id)).filter((m): m is CrewMember => !!m && m.status === 'ready').slice(0, partySize(c));
 }
 
 /** Generate a recruit for a role. Attributes skew to the role; tier adds a little. */

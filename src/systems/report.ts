@@ -3,7 +3,7 @@
 import { DATA } from '../data';
 import type { Rng } from '../core/rng';
 import type { Career, CrewMember } from '../game/career';
-import { crewLevel, crewWage, upgrade } from '../game/career';
+import { crewLevel, crewWage, playerMaxHp, upgrade } from '../game/career';
 import type { NightLog } from '../game/session';
 import { clamp } from '../core/math';
 
@@ -163,6 +163,8 @@ export function computeDawn(c: Career, log: NightLog, rng: Rng): NightReport {
     s.downedTonight = 0; s.touched = false;
     rep.factions.push({ name: f.name, control: Math.round(s.control), aggression: Math.round(s.aggression), note: n });
   }
+  // 12. a day's rest: the player starts the next night at full health
+  c.player.hp = playerMaxHp(c);
   // totals
   rep.totals = { income, wages, net: income - wages, banked: c.player.banked };
   c.stats.nights++;
@@ -170,6 +172,32 @@ export function computeDawn(c: Career, log: NightLog, rng: Rng): NightReport {
   c.night++;
   c.resume = null;
   rep.points = c.player.points;
-  rep.headlines = rep.headlines.slice(0, 3);
+  rep.headlines = headlines(c, log, rep.headlines, rng);
   return rep;
+}
+
+const FILLER = [
+  'Harbor fog delays the morning ferries again.',
+  'Neon Mile club owners petition for later licences.',
+  'City council argues over the Dockside rezoning plan.',
+  'Hillcrest residents demand more patrols “before it spreads”.',
+  'Port Calder Transit promises the night buses will run on time.',
+  'Market Row vendors brace for another rent hike.',
+  'Local diner wins “Best Coffee After Midnight”.',
+  'Police union asks for overtime pay as night shifts stretch.',
+];
+
+/** Three headlines for the Night Report: the night's own news first, then generated ones (GDD B.16). */
+export function headlines(c: Career, log: NightLog, events: string[], rng: Rng): string[] {
+  const out = [...events];
+  const best = [...log.lines].filter((l) => l.kind === 'score').sort((a, b) => b.amount - a.amount)[0];
+  if (best && best.amount >= 300) out.push(`“${best.label}”: $${best.amount.toLocaleString()} gone overnight, no suspects named.`);
+  if (log.carsStolen > 0) out.push(`Car thefts up: ${log.carsStolen} vehicle${log.carsStolen > 1 ? 's' : ''} reported missing overnight.`);
+  const hot = Object.entries(log.heatAdded).sort((a, b) => b[1] - a[1])[0];
+  if (hot && hot[1] >= 8) out.push(`Residents of ${DATA.district[hot[0]]?.name ?? hot[0]} complain of a crime wave.`);
+  if (log.lightsOut) out.push('Clinic treats a mystery patient found out cold.');
+  if (log.encounters >= 3) out.push(`${c.gang.name}? Police deny a new crew is running the night.`);
+  const pool = rng.shuffle([...FILLER]);
+  while (out.length < 3 && pool.length) out.push(pool.pop()!);
+  return out.slice(0, 3);
 }

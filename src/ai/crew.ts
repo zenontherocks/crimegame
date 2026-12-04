@@ -137,3 +137,26 @@ function findEnemy(g: Game, c: Character): Character | null {
   }
   return best;
 }
+
+/**
+ * Mid-night party swap at a safehouse (GDD B.16): crew no longer in the party go home (a downed one is injured),
+ * new party members join at the player's side.
+ */
+export function refreshParty(g: Game, injure: (id: string) => void) {
+  const want = new Set(partyMembers(g.career).map((m) => m.id));
+  for (const c of g.party) {
+    if (c.crewId && want.has(c.crewId) && !c.despawn && c.state !== 'home') continue;
+    if (c.isDown && c.crewId) injure(c.crewId);
+    if (c.vehicle) g.exitVehicle(c);
+    c.despawn = true;
+  }
+  g.party = g.party.filter((c) => !c.despawn);
+  const p = g.player;
+  partyMembers(g.career).forEach((m, i) => {
+    if (g.party.some((c) => c.crewId === m.id)) return;
+    const [ox, oy] = SLOTS[i % SLOTS.length];
+    const c = crewCharacter(g, m, p.x + ox * 0.6, p.y + oy * 0.6);
+    g.addChar(c);
+    g.party.push(c);
+  });
+}

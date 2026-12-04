@@ -14,6 +14,8 @@ import { applyOutcome, startApproach, updateRun } from './runner';
 import { updateInteract } from './interact';
 import { updateAbilities } from './abilities';
 import { installReactions } from './reactions';
+import { addRep } from './economy';
+import { addDistrictHeat } from './heat';
 import { placeAtDoor, updateFlows, updateParked } from './spawn';
 import { renderWorld } from '../render/world';
 import type { Target } from './runner';
@@ -35,6 +37,16 @@ export function installSystems(g: Game) {
     const t: Target = { kind: 'encounter', enc: e, person: null, vehicle: null, x: f?.x ?? e.x, y: f?.y ?? e.y, district: e.district, building: e.building };
     e.status = 'idle';
     startApproach(g, t, a);
+  };
+
+  // Chop Shop Order: the payout multiplier is applied by chopQuote; filling it also pays the order's rep and heat
+  g.onChopOrderFilled = () => {
+    const o = g.chopOrder;
+    if (!o) return;
+    g.chopOrder = null;
+    addRep(g, o.rep);
+    addDistrictHeat(g, g.city.districts[o.district].id, o.heat);
+    g.toast(`Chop order filled: ${o.mult}× payout.`, 'good');
   };
 
   g.on('think', (dt) => {

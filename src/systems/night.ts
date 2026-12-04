@@ -5,6 +5,8 @@ import { clamp, lerp } from '../core/math';
 import { partyMembers, playerMaxHp, upgrade } from '../game/career';
 import { addDistrictHeat, clearWanted } from './heat';
 import { computeDawn, type NightReport } from './report';
+import { syncGarage } from './safehouse';
+import { newNightLog } from '../game/session';
 
 const N = DATA.progression.night;
 
@@ -57,7 +59,10 @@ export function endNightBy(g: Game, reason: 'dawn' | 'safehouse' | 'pinched' | '
   g.career.player.hp = Math.max(1, Math.round(g.player.hp));
   g.career.player.armor = Math.round(g.player.armor);
   stashPlayerMag(g);
+  syncGarage(g);
   const report: NightReport = computeDawn(g.career, g.log, g.stream('dawn'));
+  // the night's cash is banked now: start a clean log so day-phase spending cannot draw on it twice
+  g.log = newNightLog();
   g.lastReport = report;
   g.paused = true;
   g.onNightEnd?.(report, reason);

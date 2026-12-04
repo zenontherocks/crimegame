@@ -709,6 +709,33 @@ export function generateCity(seed: string): City {
     }
   }
 
+  // ---- 12b. side-lot parking: a car-sized pair of lot tiles away from other bays becomes a parking spot
+  {
+    const claimed = new Uint8Array(W * H);
+    const near = (x: number, y: number) => parking.some((s) => Math.abs(s.x / T - x - 0.5) < 2.5 && Math.abs(s.y / T - y - 0.5) < 2.5);
+    const free = (x: number, y: number) => get(x, y) === TILE.LOT && !(flags[I(x, y)] & FLAG.DRIVEWAY) && !claimed[I(x, y)];
+    const claim = (x0: number, y0: number, x1: number, y1: number) => {
+      for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) if (x >= 0 && y >= 0 && x < W && y < H) claimed[I(x, y)] = 1;
+    };
+    const opensOnStreet = (x0: number, y0: number, x1: number, y1: number) => {
+      for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
+        const t = get(x, y);
+        if (t === TILE.SIDEWALK || t === TILE.ROAD) return true;
+      }
+      return false;
+    };
+    for (let y = 1; y < H - 2; y++) for (let x = 1; x < W - 2; x++) {
+      if (!free(x, y) || near(x, y)) continue;
+      if (free(x, y + 1) && opensOnStreet(x, y, x, y + 1)) {
+        parking.push({ x: (x + 0.5) * T, y: (y + 1) * T, angle: rng.chance(0.5) ? Math.PI / 2 : -Math.PI / 2, district: dist[I(x, y)], kind: 'lot', building: -1 });
+        claim(x, y, x, y + 1);
+      } else if (free(x + 1, y) && opensOnStreet(x, y, x + 1, y)) {
+        parking.push({ x: (x + 1) * T, y: (y + 0.5) * T, angle: rng.chance(0.5) ? 0 : Math.PI, district: dist[I(x, y)], kind: 'lot', building: -1 });
+        claim(x, y, x + 1, y);
+      }
+    }
+  }
+
   // ---- 13. location pools
   const sidewalks: number[][] = districts.map(() => []);
   const alleys: number[][] = districts.map(() => []);
