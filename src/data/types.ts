@@ -117,6 +117,8 @@ export interface HeatData {
   arrest: { cuffSeconds: number; cuffRange: number; carStopSeconds: number; carStopSpeed: number; koPoliceRadius: number };
   pinched: { bankedFeePct: number; minFee: number; jailNights: number; heatRelief: number; hours: number };
   lightsOut: { carriedLossPct: number; wakeHealthPct: number; hours: number; crewInjuredNights: number };
+  /** Most police officers and police vehicles alive at once (GDD A.4 entity budget). */
+  budget: { officers: number; vehicles: number };
   crimes: Record<string, { wanted: number; heat: number; label: string }>;
 }
 

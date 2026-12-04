@@ -124,7 +124,7 @@ export interface CrimeOpts {
 
 /** Repeated blows in one fight count as one crime (per type, 3 s). */
 const THROTTLED = new Set(['assault', 'assault_police', 'vehicular_assault']);
-const lastOf = new Map<string, number>();
+const lastOfByGame = new WeakMap<Game, Map<string, number>>();
 
 /**
  * Commit a crime at (x, y). Officers who see it raise wanted at once; civilians who see it flee and phone it in.
@@ -134,6 +134,8 @@ export function crime(g: Game, type: string, x: number, y: number, o: CrimeOpts 
   const def = H.crimes[type];
   if (!def) return false;
   if (THROTTLED.has(type)) {
+    let lastOf = lastOfByGame.get(g);
+    if (!lastOf) { lastOf = new Map(); lastOfByGame.set(g, lastOf); }
     if (g.realTime - (lastOf.get(type) ?? -10) < 3) return false;
     lastOf.set(type, g.realTime);
   }

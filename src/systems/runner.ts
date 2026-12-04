@@ -23,7 +23,7 @@ import {
 import {
   combatTargets, endEncounter, focusOf, makeHostile, maybeSnitch, spawnFor, spawnSpecific, type ActiveEncounter,
 } from './encounters';
-import { makeOfficer } from '../ai/police';
+import { makeOfficer, policeRoom } from '../ai/police';
 import { sidewalkSpot } from '../ai/peds';
 import { steerTo, whiskers, unstick } from '../ai/drive';
 import { clamp } from '../core/math';
@@ -516,6 +516,7 @@ function sting(g: Game, enc: ActiveEncounter) {
     mark.enc = null; mark.weapon = 'taser'; mark.say('Police! Hands where I can see them!');
   }
   for (let i = 0; i < 2; i++) {
+    if (!policeRoom(g, 1, 0)) break;
     const s = sidewalkSpot(g, enc.x, enc.y, 60, 200, true);
     if (!s) continue;
     const o = makeOfficer(g, (s.tx + 0.5) * g.city.T, (s.ty + 0.5) * g.city.T);

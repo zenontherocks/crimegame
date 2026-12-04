@@ -35,8 +35,17 @@ export function makeOfficer(g: Game, x: number, y: number, tactical = false): Ch
   return g.addChar(c);
 }
 
+/** Is there room in the police budget (GDD A.4) for this many more officers and vehicles? */
+export function policeRoom(g: Game, officers: number, vehicles: number): boolean {
+  let o = 0, v = 0;
+  for (const c of g.chars) if (c.kind === 'police' && !c.despawn) o++;
+  for (const x of g.vehicles) if (x.owner === 'police' && !x.despawn) v++;
+  return o + officers <= H.budget.officers && v + vehicles <= H.budget.vehicles;
+}
+
 /** A pair of patrol officers on a sidewalk. */
 function spawnPatrolPair(g: Game, initial: boolean) {
+  if (!policeRoom(g, 2, 0)) return;
   const p = g.player;
   const s = sidewalkSpot(g, p.x, p.y, initial ? 250 : 480, initial ? 850 : 900, initial);
   if (!s) return;
@@ -49,6 +58,8 @@ function spawnPatrolPair(g: Game, initial: boolean) {
 
 /** A cruiser with a driver (and a partner) on a lane. */
 export function spawnCruiser(g: Game, near: { x: number; y: number }, r0: number, r1: number, brain: 'patrol' | 'pursue' | 'tactical', model = 'cpd_interceptor'): AiCar | null {
+  const crewSize = brain === 'tactical' ? Math.max(2, H.wanted[Math.max(0, g.wanted.level - 1)].tactical) : 2;
+  if (!policeRoom(g, crewSize, 1)) return null;
   const nodes = g.city.nodes;
   for (let tries = 0; tries < 12; tries++) {
     const n = nodes[Math.floor(Math.random() * nodes.length)];
@@ -62,8 +73,7 @@ export function spawnCruiser(g: Game, near: { x: number; y: number }, r0: number
     v.brain = brain;
     v.siren = brain !== 'patrol';
     v.locked = true;
-    const crew = brain === 'tactical' ? Math.max(2, H.wanted[Math.max(0, g.wanted.level - 1)].tactical) : 2;
-    for (let i = 0; i < crew; i++) {
+    for (let i = 0; i < crewSize; i++) {
       const o = makeOfficer(g, v.x, v.y, brain === 'tactical');
       o.vehicle = v; o.car = v; o.state = brain === 'patrol' ? 'patrol' : 'pursue';
       o.dispatched = brain !== 'patrol';
@@ -152,13 +162,14 @@ function dispatch(g: Game, dt: number) {
     if (v.brain === 'block') { blocks++; continue; }
     if (Math.hypot(v.x - p.x, v.y - p.y) > 1700) continue;
     if (v.state === 'tactical') vans++;
-    else if (v.brain === 'pursue') cars++;
+    // a cruiser that has pulled up and let its officers out is still part of the response
+    else if (v.brain === 'pursue' || v.brain === 'parked') cars++;
   }
   const want = (n: number) => Math.round(n * mult);
   if (cars < want(def.cruisers)) { spawnCruiser(g, p, 650, 1100, 'pursue'); return; }
   if (def.tactical > 0 && tactical + vans * 2 < want(def.tactical) && vans === 0) { spawnCruiser(g, p, 650, 1100, 'tactical', 'haul_van'); return; }
   if (def.roadblocks > 0 && blocks / 2 < def.roadblocks && p.vehicle && p.vehicle.speed > 120) { if (placeRoadblock(g)) return; }
-  if (foot < want(def.footUnits)) {
+  if (foot < want(def.footUnits) && policeRoom(g, 2, 0)) {
     const s = sidewalkSpot(g, W.lastX, W.lastY, 420, 760);
     if (!s) return;
     const T = g.city.T;
@@ -171,6 +182,7 @@ function dispatch(g: Game, dt: number) {
 
 /** Block an intersection ahead of a fast-moving player car. */
 function placeRoadblock(g: Game): boolean {
+  if (!policeRoom(g, 2, 2)) return false;
   const pv = g.player.vehicle!;
   const hx = pv.vx / (pv.speed || 1), hy = pv.vy / (pv.speed || 1);
   let best = null as null | (typeof g.city.nodes)[number], bs = -Infinity;

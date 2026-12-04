@@ -24,6 +24,7 @@
   "escape": { "hidingMult": 2.5, "overtimeMult": 1.5, "searchRadius": 260 },
   "arrest": { "cuffSeconds": 1.4, "cuffRange": 22, "carStopSeconds": 2, "carStopSpeed": 40, "koPoliceRadius": 300 },
   "pinched": { "bankedFeePct": 0.1, "minFee": 100, "jailNights": 2, "heatRelief": -25, "hours": 1 },
+  "budget": { "officers": 24, "vehicles": 10 },
   "lightsOut": { "carriedLossPct": 0.5, "wakeHealthPct": 0.5, "hours": 1, "crewInjuredNights": 2 },
   "crimes": {
     "assault": { "wanted": 1, "heat": 4, "label": "Assault" },
