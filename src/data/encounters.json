@@ -330,6 +330,8 @@
       ],
       "vehicles": [{ "key": "block1", "model": "cpd_interceptor", "state": "block" }, { "key": "block2", "model": "cpd_interceptor", "state": "block" }],
       "crewEdge": ["face"],
+      "failure": { "text": "Flagged at the checkpoint", "wanted": 2 },
+      "failureWhen": "Pass within sight in a hot car or while wanted",
       "approaches": [
         { "id": "grease", "label": "Grease the sergeant", "type": "instant", "cost": 200,
           "success": { "text": "Waved through for the rest of the night.", "waveThrough": true } }
@@ -343,6 +345,7 @@
       "actors": [{ "key": "snitch", "archetype": "civilian", "behavior": "snitch", "focus": true }],
       "crewEdge": ["muscle", "face"],
       "failure": { "text": "The snitch made a statement.", "heat": 20, "wanted": 1 },
+      "failureWhen": "They reach the precinct",
       "approaches": [
         { "id": "lean", "label": "Lean on them", "type": "minigame", "minigame": "intimidate", "level": 2,
           "success": { "text": "They forgot what they saw.", "rep": 10, "cancel": true },

@@ -115,7 +115,7 @@ export interface HeatData {
   witness: { sightRange: number; litMult: number; darkMult: number; stealthPerPoint: number; fleeSeconds: number; callSeconds: [number, number]; silenceDC: number; gunshotAlertRadius: number };
   escape: { hidingMult: number; overtimeMult: number; searchRadius: number };
   arrest: { cuffSeconds: number; cuffRange: number; carStopSeconds: number; carStopSpeed: number; koPoliceRadius: number };
-  pinched: { bankedFeePct: number; minFee: number; jailNights: number; heatRelief: number; hours: number };
+  pinched: { bankedFeePct: number; minFee: number; jailNights: number; heatRelief: number; hours: number; releaseHealthPct: number };
   lightsOut: { carriedLossPct: number; wakeHealthPct: number; hours: number; crewInjuredNights: number };
   /** Most police officers and police vehicles alive at once (GDD A.4 entity budget). */
   budget: { officers: number; vehicles: number };
@@ -138,7 +138,8 @@ export interface ProgressionData {
   tiers: TierDef[];
   attributes: { id: AttrId; name: string; effect: string }[];
   startingAttributes: Attrs; attributeMax: number; attributePointsPerTier: number;
-  attributeEffects: { brawnMelee: number; brawnHp: number; nerveBand: number; charmPrice: number; stealthSight: number; stealthSuspicion: number; techHack: number; techHotwire: number };
+  /** Brawn and Charm effects; Stealth and Tech act through heat.json (sight) and minigames.json (modifiers). */
+  attributeEffects: { brawnMelee: number; brawnHp: number; charmPrice: number };
   player: { baseHp: number; walk: number; sprint: number; stamina: number; staminaDrain: number; staminaRegen: number; radius: number };
   upgrades: UpgradeDef[];
   crewCapacityBase: number;
@@ -233,7 +234,10 @@ export interface EncounterDef {
   description: string;
   actors?: ActorSpec[]; vehicles?: VehicleSpec[]; props?: PropSpec[];
   payoutText?: string; crewEdge: RoleId[];
+  /** What happens if the player lets it run its course (the snitch reaches the precinct, a checkpoint flags you). */
   failure?: Outcome;
+  /** When `failure` applies, in words (the GDD encounter table shows it). */
+  failureWhen?: string;
   approaches: Approach[];
 }
 export interface SystemicAction extends Approach {

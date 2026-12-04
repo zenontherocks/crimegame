@@ -680,7 +680,8 @@ function checkpoint(g: Game, e: ActiveEncounter) {
   if (!(g.wanted.level > 0 || p.vehicle?.hot)) return;
   if (!cops.some((c) => g.los(c.x, c.y, p.x, p.y))) return;
   e.data.flagged = true;
-  setWanted(g, Math.max(g.wanted.level, 2), 'Checkpoint');
+  const f = e.def.failure ?? { text: 'Checkpoint', wanted: 2 };
+  setWanted(g, Math.max(g.wanted.level, f.wanted ?? 0), f.text);
   makeHostile(g, cops);
 }
 

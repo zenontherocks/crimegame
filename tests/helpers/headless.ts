@@ -74,7 +74,15 @@ export function run(game: Game, seconds: number, step = 0.05) {
   for (let t = 0; t < seconds - 1e-9; t += step) {
     game.realTime += step;
     if (!game.paused) game.update(step);
+    game.input.endFrame(); // as Game.frame does after rendering: a key press lasts one frame
   }
+}
+
+/** Press a key the way the keyboard does: down before the next frame, up after it. */
+export function press(game: Game, code: string, step = 0.05) {
+  game.input.inject(code, true);
+  run(game, step, step);
+  game.input.inject(code, false);
 }
 
 /** Rebuild the spatial grid that `near()` reads (the engine does this inside `update`). */

@@ -11,6 +11,7 @@ import { installSystems } from '../systems';
 import { startNight } from '../systems/spawn';
 import { focusOf, spawnSpecific } from '../systems/encounters';
 import { clearWanted, policeSeePlayer } from '../systems/heat';
+import { SOLID, TILE } from '../world/tiles';
 import { AudioEngine } from '../audio/audio';
 import { Fx } from '../render/fx';
 import { Hud, Toasts } from './hud';
@@ -252,7 +253,11 @@ export function startApp(canvas: HTMLCanvasElement, root: HTMLElement) {
   window.addEventListener('pointerdown', unlock, { capture: true });
   if (new URLSearchParams(location.search).has('debug')) {
     (window as unknown as { __gc: unknown }).__gc = {
-      g, ui, DATA, loadGame, beginNight, newCareer, saveCareer, show, spawnSpecific: (what: string) => spawnSpecific(g, what), focusOf,
+      g, ui, DATA, TILE, loadGame, beginNight, newCareer, saveCareer, show, spawnSpecific: (what: string) => spawnSpecific(g, what), focusOf,
+      walkable: (x: number, y: number) => {
+        const c = g.city, tx = Math.floor(x / c.T), ty = Math.floor(y / c.T);
+        return tx >= 0 && ty >= 0 && tx < c.W && ty < c.H && !SOLID[c.tiles[ty * c.W + tx]];
+      },
       press: (code: string, ms = 60) => { g.input.inject(code, true); setTimeout(() => g.input.inject(code, false), ms); },
       hold: (code: string, down: boolean) => g.input.inject(code, down),
     };

@@ -81,7 +81,7 @@
   "status": { "injuredNights": 2, "jailNights": 2, "bailPerNight": 200 },
   "assignments": [
     { "id": "rest", "name": "Rest", "desc": "Loyalty +3; injuries heal an extra night" },
-    { "id": "hustle", "name": "Hustle", "desc": "$30–90 × safehouse district wealth; 10 % chance of +5 heat", "income": [30, 90], "heatChance": 0.1, "heat": 5 },
+    { "id": "hustle", "name": "Hustle", "desc": "$30–90 × The Flats wealth; 10 % chance of +5 heat there", "income": [30, 90], "heatChance": 0.1, "heat": 5 },
     { "id": "guard", "name": "Guard rackets", "desc": "Each guard protects 3 rackets from rival hits", "covers": 3 },
     { "id": "train", "name": "Train", "desc": "+40 XP", "xp": 40 }
   ],

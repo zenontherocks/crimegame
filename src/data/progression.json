@@ -16,7 +16,7 @@
   "startingAttributes": { "brawn": 2, "nerve": 2, "charm": 2, "stealth": 2, "tech": 1 },
   "attributeMax": 10,
   "attributePointsPerTier": 1,
-  "attributeEffects": { "brawnMelee": 0.08, "brawnHp": 5, "nerveBand": 0.05, "charmPrice": 0.02, "stealthSight": 0.04, "stealthSuspicion": 0.05, "techHack": 0.06, "techHotwire": 0.05 },
+  "attributeEffects": { "brawnMelee": 0.08, "brawnHp": 5, "charmPrice": 0.02 },
   "player": { "baseHp": 100, "walk": 95, "sprint": 165, "stamina": 100, "staminaDrain": 22, "staminaRegen": 26, "radius": 7 },
   "upgrades": [
     { "id": "bunks_1", "name": "Extra Bunks", "effect": "Crew capacity 3 → 5", "cost": 800, "capacity": 5 },

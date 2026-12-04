@@ -132,7 +132,7 @@ function pinched(g: Game) {
   g.wanted.level = 0;
   if (station) g.placePlayerAtDoor(station);
   g.player.down = 0; g.player.stun = 0;
-  g.player.hp = Math.max(g.player.hp, Math.round(playerMaxHp(c) * 0.5));
+  g.player.hp = Math.max(g.player.hp, Math.round(playerMaxHp(c) * P.releaseHealthPct));
   advanceHours(g, P.hours);
   g.paused = true;
   g.onSetback?.(g.setback);

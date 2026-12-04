@@ -154,7 +154,7 @@ function drive(g: Game, v: Vehicle, dt: number) {
   const inp = g.input, p = g.player;
   if (v.driver !== p) {
     // riding as a passenger
-    if (inp.wasPressed('vehicle')) exitVehicle(g, p);
+    if (inp.wasPressed('vehicle')) { inp.consume('vehicle'); exitVehicle(g, p); }
     return;
   }
   const up = inp.isDown('up') ? 1 : 0, down = inp.isDown('down') ? 1 : 0;
@@ -172,6 +172,7 @@ function drive(g: Game, v: Vehicle, dt: number) {
     }
   }
   if (inp.wasPressed('vehicle')) {
+    inp.consume('vehicle'); // the same press must not reach the card of the car you just left (interact runs later)
     if (v.speed > 80) g.toast('Slow down to get out.', 'info');
     else exitVehicle(g, p);
   }

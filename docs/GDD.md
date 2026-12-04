@@ -7,10 +7,10 @@ Version 1.0 · 2026-12-04 · Status: **approved for implementation** (the reques
 > anything with wheels, build a crew that changes how every job can be done, and take the city district by
 > district from four rival outfits while the police push back harder with every score.
 
-All exact balance numbers live in the machine-readable tables in `src/data/*.json`; the tables in this
-document mirror them. Sections marked `<!-- generated:... -->` are regenerated from data by
-`npm run docs:gen`, and `tests/gdd-consistency.test.ts` fails if an ID in this document is missing from the
-data (or the reverse).
+Balance numbers live in the machine-readable tables in `src/data/*.json`. The tables between
+`<!-- generated:NAME -->` markers are generated from those files by `npm run docs:gen`, and
+`tests/gdd-consistency.test.ts` fails when a generated table no longer matches the data or a number quoted in the
+prose differs from the data.
 
 ---
 
@@ -114,7 +114,7 @@ index.html ─ main.tsx
   parked cars, gang hangouts and encounters are anchored to the map and spawn when the player approaches.
 - **Data-driven:** encounters, crimes, items, roles, traits, vehicles and heat rules are JSON. Code implements a
   small set of *resolution types* (minigame, check, combat, instant, channel, chase, delivery, race, escape,
-  stages) and *actor behaviours*; content is data.
+  evade, breach, stages) and *actor behaviours*; content is data.
 - **Determinism:** a seeded PRNG (sfc32) with named sub-streams: the city uses `seed`, each night uses
   `(seed, night)`, and the encounter director uses `(seed, night, tick)`. Same seed and context → same city and
   same encounter picks (tested).
@@ -126,12 +126,12 @@ index.html ─ main.tsx
 |---|---|
 | First load | ≤ 350 KB gzipped (JS + CSS + data); no images, fonts or audio files |
 | Frame time | ≤ 8 ms simulation + render on a mid-range laptop at 1080p |
-| Entities | ≤ 70 pedestrians, ≤ 28 traffic cars, ≤ 90 parked cars (sleeping), ≤ 24 police, ≤ 30 gang members |
+| Entities | ≤ 70 pedestrians, ≤ 28 traffic cars, ≤ 90 parked cars (sleeping), ≤ 24 police officers and ≤ 10 police vehicles (`heat.json → budget`), ≤ 30 gang members |
 | Rendering | View-culled vector drawing with batched paths; lighting at half resolution with pre-rendered light sprites; canvas backing store capped at ~2560×1440 |
 
 ## A.5 Persistence
 
-Versioned JSON in `localStorage` (`gutter-crown/save/<slot>`, slots 1–3, plus `gutter-crown/settings`). The city
+Versioned JSON in `localStorage` (`gutter-crown/save/<n>` for slots 1–3, stored as n = 0–2, plus `gutter-crown/settings`). The city
 is regenerated from the seed, so saves stay small (a few KB). A `migrate()` step upgrades older versions;
 corrupt saves are detected and reported instead of crashing. Export/import as a JSON file.
 
@@ -157,7 +157,7 @@ corrupt saves are detected and reported instead of crashing. Export/import as a 
 | A living city | Pedestrians walk sidewalks and cross at crosswalks, traffic drives a lane graph, gangs loiter and patrol their turf and brawl at borders, police patrol on foot and in cruisers, shopkeepers mind their doors. |
 | Improvised opportunities | The encounter director seeds 36 data-defined encounter types around the player; every person, parked car and shop door is also a systemic target. Nothing is mandatory. |
 | Readable risk and reward | Every target shows payout, danger, heat cost, live witness count and per-approach odds before you commit. |
-| Lightweight minigames | Six 5–20-second minigames, each tied to a crew role; Esc always backs out. |
+| Lightweight minigames | Six short minigames (the timed ones allow 6–35 s), each tied to a crew role; Esc always backs out. |
 | A useful crew | Six roles with passives, a hotkey ability and approach unlocks (e.g., hack an ATM only with a rig or a Hacker). |
 | Escalating consequences | Rep tiers raise police strength and rival toughness; district heat brings stings, checkpoints and lockdowns; hit rivals retaliate. |
 | Fast, repeatable play | 9-minute nights, a quick day phase, autosave every dawn. |
@@ -220,8 +220,8 @@ colour alone.
 | Move / drive | WASD or arrow keys | W/↑ throttle, S/↓ brake and reverse, A/D or ←/→ steer |
 | Sprint / handbrake | Shift (uses stamina) | Space |
 | Attack / fire | Space | — |
-| Interact / primary approach | E | E |
-| Alternative approaches | 1 / 2 / 3 | 1 / 2 / 3 |
+| Interact / primary approach | E (or 1) | E (or 1) |
+| Alternative approaches | 2 / 3 / 4 | 2 / 3 / 4 |
 | Enter or exit vehicle (hotwire / carjack) | F | F |
 | Cycle weapon / reload | Q / R | — |
 | Use bandages or medkit / disguise kit | T / G | — |
@@ -242,10 +242,10 @@ grid of two-lane streets with 1-tile sidewalks, alleys inside blocks, and distri
 | ID | District | Position | Style | Wealth ×payout | Police ×presence | Heat decay / dawn | Start heat | Controlled by |
 |---|---|---|---|---|---|---|---|---|
 | `hillcrest` | Hillcrest | NW | Estates: mansions, driveways, gardens | 1.8 | 1.4 | 12 | 15 | — (neutral) |
-| `the_spire` | The Spire | N | Financial: towers, plazas, the bank | 1.6 | 1.6 | 10 | 20 | Ivory Ledger |
+| `the_spire` | The Spire | N | Financial: towers, plazas, the bank | 1.6 | 1.6 | 10 | 20 | The Ivory Ledger |
 | `neon_mile` | Neon Mile | NE | Nightlife: clubs, bars, casino, arcade | 1.25 | 1.1 | 14 | 12 | The Velvet Hand |
 | `flats` | The Flats | SW | Projects: apartment slabs, courts, houses | 0.7 | 0.6 | 18 | 5 | — (your home turf) |
-| `market_row` | Market Row | S | Market: rows of small shops, diners, pawn | 1.0 | 1.0 | 15 | 10 | Copper Dogs |
+| `market_row` | Market Row | S | Market: rows of small shops, diners, pawn | 1.0 | 1.0 | 15 | 10 | The Copper Dogs |
 | `dockside` | Dockside | SE | Docks: warehouses, container yards, piers | 0.95 | 0.75 | 15 | 8 | The Rust Saints |
 <!-- /generated:districts -->
 
@@ -260,8 +260,9 @@ grid of two-lane streets with 1-tile sidewalks, alleys inside blocks, and distri
 4. Guaranteed points of interest: player safehouse in every district (owned in The Flats at start), one rival HQ per
    rival district, two police stations, three clinics, two armories, two hardware stores, two outfitters, two chop
    shops, two paint shops, a bank in The Spire, jewelry stores, bars, an arcade and a diner.
-5. Props: streetlights along sidewalks, dumpsters (hiding spots) in alleys, trees in parks and Hillcrest, parked
-   cars in lots and driveways, neon signs on Neon Mile.
+5. Props: streetlights along sidewalks, dumpsters (hiding spots) in alleys, trees in parks and Hillcrest, neon
+   signs on Neon Mile. Parked cars wait in parking lots, driveways, and on the aprons in front of police stations,
+   chop and paint shops and warehouses.
 
 Validation (tests): every district exists, every required POI exists, the road graph is connected, all edge tiles
 are solid boundary, every door touches a walkable tile, every safehouse is reachable by road.
@@ -297,9 +298,9 @@ At 30 % durability a car smokes; at 0 it is wrecked and must be abandoned.
 - *Encounters:* idling vans, luxury cars, the foreman's pickup, the Wheelman's Getaway car.
 - Stolen cars are **hot** once reported: police who see you in one raise you to 1★.
 
-**Car economy:** chop shops buy cars at value × condition (hot cars only when not wanted). Paint shops respray
-for $250: clears wanted if no officer can see you, and removes the hot flag. Police cruisers and armored trucks
-cannot be chopped. The Garage upgrade stores one car at your safehouse.
+**Car economy:** chop shops buy cars at value × condition (never below 30 %); hot cars fetch ×0.8 and are refused
+while you are wanted. Paint shops respray for $250: clears wanted if no officer can see you, and removes the hot
+flag. Police cruisers and armored trucks cannot be chopped. The Garage upgrade stores one car (B.14).
 
 **Traffic:** cars follow lanes between intersections, take Bezier turns, wait if an intersection is occupied
 (3 s timeout), and brake for anything in a speed-scaled sensor box.
@@ -342,7 +343,9 @@ cannot be chopped. The Garage upgrade stores one car at your safehouse.
 party role bonus + item/outfit/trait bonuses − 1 in Lockdown districts), `combat` (down the targets; duels end at
 low health instead of a knockout), `instant`, `channel` (hold position for N seconds; each second is a witness
 check), `chase` (catch a fleeing target), `delivery` (bring yourself or a car to a marker), `race` (beat an AI
-driver to a finish), `escape` (lose your wanted level), `stages` (a sequence of the above).
+driver to a finish), `escape` (lose your wanted level), `evade` (get a set distance clear of the attackers and stay
+clear for a few seconds), `breach` (blow an armored door with a Breaching Charge), `stages` (a sequence of the
+above).
 
 **Systemic crimes** (available on any matching target, defined in `encounters.json → systemic`): pickpocket or shake
 down any pedestrian; rummage a downed person; hotwire or smash a parked car; carjack an occupied car; silence a
@@ -361,7 +364,8 @@ Three layers of heat:
 **Witnesses:** a crime emits an event with severity (stars), heat and a noise radius. Officers with line of sight
 → instant wanted. Civilians with line of sight flee for 1.5 s, then make a 4–7 s call (faster in hot districts).
 Stop a call by knocking the caller down (another crime), silencing them (E: Nerve check, DC 2), or the Face's
-Smooth Talk. Gunshots alert all police within 500 units.
+Smooth Talk. Gunshots alert all police within 500 units. At most 24 officers and 10 police vehicles are on the
+streets at once; dispatch, patrols and roadblocks wait for room.
 
 <!-- generated:wanted -->
 | ★ | Name | Foot officers | Cruisers | Tactical | Roadblocks | Helicopter | Police weapon | Escape (unseen) |
@@ -375,13 +379,15 @@ Smooth Talk. Gunshots alert all police within 500 units.
 
 **Escaping:** while no officer, cruiser or spotlight sees you, the escape meter fills; when full, wanted drops to
 0. Being seen resets it. Hiding spots fill it 2.5× faster; Blackout counts as unseen; entering your safehouse unseen
-clears wanted at once; a paint shop respray clears it if unseen; a disguise kit removes 2★ if unseen; the Wheelman's
+clears wanted at once (the door opens while wanted only when no officer sees you); a paint shop respray clears it
+if unseen; a disguise kit removes 2★ if unseen; the Wheelman's
 Getaway drops 1★. Police search around your last known position (shown on the minimap).
 
 **Arrest ("Pinched"):** an officer within 22 units fills a cuff meter over 1.4 s unless you sprint away or fight;
-in a car, staying below walking speed for 2 s next to an officer ends the chase; 0 health with police within
+in a car, staying below 40 units/s for 2 s next to an officer ends the chase; 0 health with police within
 300 units also ends it. Consequences: lose all carried cash, pay 10 % of banked cash (min $100; Lawyer halves it),
-party crew jailed 2 nights (Lawyer −1), district heat −25, released at the precinct one hour later.
+party crew jailed 2 nights (Lawyer −1), district heat −25, released at the precinct one hour later with at least
+50 % health.
 
 **Knocked out ("Lights Out"):** 0 health with no police near → wake at the nearest clinic one hour later with 50 %
 health and half your carried cash gone; crew downed in that fight are injured.
@@ -424,26 +430,29 @@ Lawyer, +5 everywhere once the Ivory Ledger falls.
 ## B.9 Combat
 
 Stylized and non-lethal: hits knock people back and flash them; at 0 health they go **down** (stars spin) and
-recover later. Melee hits everything in a 100° arc in front of you. Guns fire projectiles with travel time, aim
+recover later. Melee hits everything in an arc in front of you (100–120° by weapon). Guns fire projectiles with
+travel time, aim
 along your facing with a 25° auto-aim assist to the nearest hostile, and are loud (gunfire crime). Armor absorbs
 damage first. Crew and gangs scale with rep tier (B.15).
 
 <!-- generated:weapons -->
-| ID | Weapon | Type | Damage | Cooldown | Magazine | Range | Price | Tier |
-|---|---|---|---|---|---|---|---|---|
-| `fists` | Fists | melee | 10 | 0.4 s | — | 20 | — | 0 |
-| `brass_knuckles` | Brass Knuckles | melee | 14 | 0.36 s | — | 20 | $120 | 0 |
-| `bat` | Baseball Bat | melee | 20 | 0.55 s | — | 26 | $180 | 0 |
-| `crowbar` | Crowbar | melee | 16 | 0.5 s | — | 24 | $150 | 0 |
-| `pistol` | Snub Pistol | ranged | 24 | 0.33 s | 6 | 420 | $650 | 1 |
-| `shotgun` | Street Sweeper | ranged | 6×9 | 0.85 s | 5 | 220 | $1600 | 2 |
-| `smg` | Typewriter SMG | ranged | 11 | 0.09 s | 30 | 360 | $2600 | 3 |
+| ID | Weapon | Type | Damage | Cooldown | Magazine | Range | Arc / spread | Price | Tier |
+|---|---|---|---|---|---|---|---|---|---|
+| `fists` | Fists | melee | 10 | 0.4 s | — | 20 | 100° arc | — | 0 |
+| `brass_knuckles` | Brass Knuckles | melee | 14 | 0.36 s | — | 20 | 100° arc | $120 | 0 |
+| `bat` | Baseball Bat | melee | 20 | 0.55 s | — | 26 | 120° arc | $180 | 0 |
+| `crowbar` | Crowbar | melee | 16 | 0.5 s | — | 24 | 110° arc | $150 | 0 |
+| `pistol` | Snub Pistol | ranged | 24 | 0.33 s | 6 | 420 | 3° spread | $650 | 1 |
+| `shotgun` | Street Sweeper | ranged | 6×9 | 0.85 s | 5 | 220 | 18° spread | $1600 | 2 |
+| `smg` | Typewriter SMG | ranged | 11 | 0.09 s | 30 | 360 | 7° spread | $2600 | 3 |
 <!-- /generated:weapons -->
 
 ## B.10 Minigames
 
-Each minigame is 5–20 s, runs in a modal over a paused world, has five difficulty levels (0–4) and is modified by
-one crew role, an attribute and sometimes an item. Esc backs out (counts as a failed attempt).
+Each minigame runs in a modal over a paused world and lasts seconds, not minutes: a lock allows 25 s, a safe
+25–35 s, a hack's trace runs 8–10 s and a hotwire's input 6–8 s; the lift ends when the mark's suspicion fills and
+Pressure when the tries run out. Each has five difficulty levels (0–4) and is modified by one crew role, an
+attribute and sometimes an item. Esc backs out (counts as a failed attempt).
 
 <!-- generated:minigames -->
 | ID | Name | Controls | Goal | Crew role | Attribute | Item |
@@ -456,8 +465,10 @@ one crew role, an attribute and sometimes an item. Esc backs out (counts as a fa
 | `intimidate` | Pressure | Hold Space, release | Build pressure and release inside the breaking band; overshoot and they snap. | Muscle | Nerve | — |
 <!-- /generated:minigames -->
 
-Difficulty tables (pins, speeds, zones, tolerances, time limits) are in `minigames.json`. Outcomes: success,
-failure, and *critical* (a flawless run) which adds 25 % payout.
+Difficulty tables (pins, speeds, zones, tolerances, time limits) are in `minigames.json`. Attributes: Stealth
+widens the lockpick zone 2 % per point and slows the mark's suspicion 5 % per point; Tech adds 1 s per point to a
+safe's time, 6 % per point to a hack's trace and 5 % per point to a hotwire's flash; Nerve widens the intimidate band
+5 % per point. Outcomes: success, failure, and *critical* (a flawless run) which adds 25 % payout.
 
 ## B.11 Encounters
 
@@ -465,49 +476,50 @@ failure, and *critical* (a flawless run) which adds 25 % payout.
 definitions by district (current and adjacent), hour window, district heat range, rep tier, requirements (faction
 alive, in a vehicle, crew jailed, flags) and cooldown, then makes a weighted pick from the seeded stream
 `(seed, night, tick)`. It anchors the encounter at a matching location 350–900 units away (off-screen when possible).
-Idle encounters expire (60–150 s). *Fixed* encounters live on buildings (shops, the bank, jewelry stores, HQs) with
+Idle encounters expire (90–180 s). *Fixed* encounters live on buildings (shops, the bank, jewelry stores, HQs) with
 per-building nightly cooldowns. *Triggered* encounters respond to the simulation (ambushes from aggression, snitches
-after big crimes, tipped-off trucks). Payouts below are base values × district wealth.
+after big crimes, tipped-off trucks). An ambush starts as a fight; getting far enough away for long enough also
+ends it. A Chop Shop Order pays its rep and heat on delivery. Payouts below are base values × district wealth.
 
 <!-- generated:encounters -->
 | # | ID | Encounter | Type | Tier | Where / when | Approaches → resolution | Base payout | Danger | Heat | Crew edge |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `fat_wallet` | Fat Wallet | street · dynamic | 0 | Sidewalks, any district (rich districts weighted) | Lift the wallet → minigame pickpocket L1 · Shake down → minigame intimidate L1 | $60–140 / $80–170 | 1 | +2 / +5 (★1 if seen) | Face, Muscle |
-| 2 | `last_call_stumbler` | Last Call Stumbler | street · dynamic | 0 | Bar doors, 23:00–04:00 | Lift the wallet → minigame pickpocket L0 · Pour them into a cab → instant | $30–90 / $10–25 | 1 | +1 / −4 | Face |
-| 3 | `lost_tourist` | Lost Tourist | street · dynamic | 0 | Sidewalks | Guided tour → check Charm DC4 · Lift the wallet → minigame pickpocket L1 · Point the way → instant | $90–200 / $50–120 / $5–20 | 1 | +2 / +2 / 0 | Face |
-| 4 | `idling_van` | Idling Delivery Van | vehicle · dynamic | 0 | Lots and alleys | Take the van → instant (car + $150–300 cargo) · Swipe a package → instant | car / $30–100 | 1 | +4 / +2 (★1 if seen) | — |
-| 5 | `unattended_luxury` | Unattended Luxury Car | vehicle · dynamic | 1 | Lots and driveways (Hillcrest, Spire, Neon Mile) | Hotwire → minigame hotwire L2 · Smash & grab → instant | car / $60–180 | 2 | +5 / +4 (★1 if seen) | Wheelman |
+| 1 | `fat_wallet` | Fat Wallet | street · dynamic | 0 | Sidewalks, any district (rich districts weighted) | Lift the wallet → minigame pickpocket L1 · Shake down → minigame intimidate L1 | $60–140 / $80–170 | 1 | +2 (★1 if seen) / +5 (★1 if seen) | Face, Muscle |
+| 2 | `last_call_stumbler` | Last Call Stumbler | street · dynamic | 0 | Bar doors, 23:00–04:00 | Lift the wallet → minigame pickpocket L0 · Pour them into a cab → instant | $30–90 / $10–25 | 1 | +1 (★1 if seen) / −4 | Face |
+| 3 | `lost_tourist` | Lost Tourist | street · dynamic | 0 | Sidewalks | Guided tour → check Charm DC4 · Lift the wallet → minigame pickpocket L1 · Point the way → instant | $90–200 / $50–120 / $5–20 | 1 | +2 / +2 (★1 if seen) / 0 | Face |
+| 4 | `idling_van` | Idling Delivery Van | vehicle · dynamic | 0 | Lots and alleys | Take the van → instant · Swipe a package → instant | car + $150–300 cargo / $30–100 | 1 | +4 (★1 if seen) / +2 (★1 if seen) | — |
+| 5 | `unattended_luxury` | Unattended Luxury Car | vehicle · dynamic | 1 | Lots and driveways (Hillcrest, Spire, Neon Mile) | Hotwire → minigame hotwire L2 · Smash & grab → instant | car / $60–180 | 2 | +5 (★1 if seen) / +4 (★1 if seen) | Wheelman |
 | 6 | `atm_service` | ATM Service Window | theft · dynamic | 1 | ATM walls (Market Row, Spire, Neon Mile) | Jack the ATM → minigame hack L2 (Hacking Rig or Hacker) · Grab the cassette → instant | $180–380 / $250–450 | 2 | +8 / +12 (★2) | Hacker |
 | 7 | `dark_house` | Dark House | burglary · dynamic | 1 | House doors, 22:00–04:00 | Pick the back door → minigame lockpick L2 (Lockpick Set) · Kick it in → check Brawn DC3 (Crowbar +2) | $150–380 / $120–300 | 2 | +6 / +9 (★1 if seen) | Fingers, Muscle |
-| 8 | `construction_copper` | Copper at the Site | theft · dynamic | 0 | Construction sites | Strip the copper → channel 5 s · Hotwire the foreman's pickup → minigame hotwire L1 | $80–180 / car + $100–200 cargo | 1 | +4 / +4 | Lookout, Wheelman |
-| 9 | `card_game` | Back-Room Card Game | racket · dynamic | 1 | Bar and club doors, 22:00–04:00 | Play crooked → check Charm DC4 ($100 stake) · Rob the table → minigame intimidate L3 (fail → fight) | $250–400 / $300–600 | 3 | 0 / +10 (★1 if seen) | Face, Muscle |
+| 8 | `construction_copper` | Copper at the Site | theft · dynamic | 0 | Construction sites | Strip the copper → channel 5 s · Hotwire the foreman's pickup → minigame hotwire L1 | $80–180 / car + $100–200 cargo | 1 | +4 (★1 if seen) / +4 (★1 if seen) | Lookout, Wheelman |
+| 9 | `card_game` | Back-Room Card Game | racket · dynamic | 1 | Bar and club doors, 22:00–04:00 | Play crooked → check Charm DC4 ($100) · Rob the table → minigame intimidate L3 (fail → fight) | $250–400 / $300–600 | 3 | 0 / +10 (★1 if seen) | Face, Muscle |
 | 10 | `loan_shark_job` | Loan Shark's Errand | racket · dynamic | 0 | Sidewalks (Flats, Market Row, Dockside) | Collect the debt → chase 60 s | $120–240 | 2 | +3 | Lookout |
-| 11 | `rival_patrol` | Rival Patrol | gang · dynamic | 0 | Rival turf sidewalks | Jump them → combat · Stare them down → check Nerve DC4 (fail → fight) | $40–120 / — | 3 | +4 / 0; turf −6 | Muscle |
-| 12 | `rival_stash` | Rival Stash House | gang · dynamic | 1 | Rival turf buildings | Raid it → combat · Slip in the back → minigame lockpick L3 (fail → fight) | $300–650 / $200–450 | 4 | +8 / +4; turf −12 / −8 | Muscle, Fingers |
-| 13 | `rival_tag` | Rival Tag | gang · dynamic | 0 | Rival turf walls | Paint over it → channel 3 s (Spray Can) | — | 1 | +2; turf −4 | Lookout |
-| 14 | `alley_handoff` | Back-Alley Handoff | gang · dynamic | 1 | Alleys in rival turf | Rip them off → combat · Call it in → instant | $200–480 / — | 3 | +6 / −10; turf −6 / −5 | Muscle |
-| 15 | `turf_brawl` | Turf War Brawl | gang · dynamic | 1 | Rival turf sidewalks | Wade in → combat (both sides) · Back the locals → combat (outsiders only) | $60–160 / — | 3 | +6 / +4; turf −4 each / outsiders −6 | Muscle |
-| 16 | `rival_ambush` | Ambush! | gang · triggered | 1 | Near you when a faction's aggression ≥ 40 | Fight back → combat · Get clear → escape 520 units for 6 s | $50–150 / — | 4 | +4 / 0; turf −6 | Muscle, Wheelman |
+| 11 | `rival_patrol` | Rival Patrol | gang · dynamic | 0 | Rival turf sidewalks | Jump them → combat (both sides) · Stare them down → check Nerve DC4 (fail → fight) | $40–120 | 3 | +4, turf −6 / 0 | Muscle |
+| 12 | `rival_stash` | Rival Stash House | gang · dynamic | 1 | Rival turf buildings | Raid it → combat (both sides) · Slip in the back → minigame lockpick L3 (Lockpick Set; fail → fight) | $300–650 / $200–450 | 4 | +8, turf −12 / +4, turf −8 | Muscle, Fingers |
+| 13 | `rival_tag` | Rival Tag | gang · dynamic | 0 | Rival turf walls | Paint over it → channel 3 s (Spray Can) | — | 1 | +2, turf −4 | Lookout |
+| 14 | `alley_handoff` | Back-Alley Handoff | gang · dynamic | 1 | Alleys in rival turf | Rip them off → combat (both sides) · Call it in → instant | $200–480 | 3 | +6, turf −6 / −10, turf −5 | Muscle |
+| 15 | `turf_brawl` | Turf War Brawl | gang · dynamic | 1 | Rival turf sidewalks | Wade in → combat (both sides) · Back the locals → combat (outsiders only) | $60–160 | 3 | +6, turf −4, rival turf −4 / +4, turf +2, rival turf −6 | Muscle |
+| 16 | `rival_ambush` | Ambush! | gang · triggered | 1 | Near you when a faction's aggression ≥ 40 | Fight back → combat (both sides) · Get clear → evade (520 units clear for 6 s) | $50–150 | 4 | +4, turf −6 / 0 | Muscle, Wheelman |
 | 17 | `crooked_cop` | Crooked Cop | police · dynamic | 0 | Lots and roads, district heat ≥ 25 | Lose the paperwork → instant ($120 × heat tier) · Buy patrol routes → instant ($150) | — | 1 | −20 / 0 | Face |
-| 18 | `undercover_sting` | Too-Good Mark | police · dynamic | 1 | Sidewalks, district heat ≥ 50 | Looks like Fat Wallet; any move → sting (★2). If detected (Lookout or Stealth DC5): Out the cop → instant | — / — | 2 | +10 (★2) / −5 | Lookout |
-| 19 | `checkpoint` | Police Checkpoint | police · dynamic | 1 | Roads, district heat ≥ 50 | Grease the sergeant → instant ($200). Driving past hot or wanted → ★2 | — | 2 | 0 | Face |
-| 20 | `snitch` | The Snitch | police · triggered | 1 | After a ★2+ crime: a witness walks to the precinct | Lean on them → minigame intimidate L2 · Hush money → instant ($150). Reaches the precinct → heat +20, ★1 | — | 1 | 0 | Muscle, Face |
-| 21 | `barroom_brawler` | Barroom Brawler | recruit · dynamic | 0 | Bar doors (Flats, Dockside, Market Row) | Square up → combat (fist duel) · Buy a round → check Charm DC3 ($60) | Muscle recruit | 2 | 0 | — |
-| 22 | `street_racer` | Street Racer | recruit · dynamic | 0 | Roads; you must be driving | Race to the finish → race · Make an offer → instant (fee ×1.5) | Wheelman recruit + $100–200 | 2 | 0 | — |
-| 23 | `arcade_hacker` | Arcade Hacker | recruit · dynamic | 1 | Arcade and club doors (Neon Mile, Spire) | Beat their high score → minigame hack L2 · Pay their rate → instant (fee ×1.2) | Hacker recruit | 1 | 0 | — |
-| 24 | `rooftop_watcher` | Rooftop Watcher | recruit · dynamic | 0 | Sidewalks (Flats, Market Row, Dockside) | Lose a patrol → escape from ★1 within 90 s · Hire them → instant | Lookout recruit | 2 | 0 | — |
-| 25 | `smooth_operator` | Smooth Operator | recruit · dynamic | 1 | Sidewalks and club doors | Out-hustle them → check Charm DC5 (fail −$50) · Make an offer → instant (fee ×1.2) | Face recruit | 1 | 0 | — |
-| 26 | `old_safecracker` | Retired Safecracker | recruit · dynamic | 2 | Diner and bar doors | Show your touch → minigame safecrack L2 · Pay the retainer → instant (fee ×1.3) | Fingers recruit | 1 | 0 | — |
-| 27 | `informant` | Informant | service · dynamic | 1 | Alleys and sidewalks | Truck schedule → instant ($300, tier 2) · Bank blueprints → instant ($900, tier 3) · Who's hiring? → instant ($80) | intel | 1 | 0 | — |
-| 28 | `street_doc` | Street Doc | service · dynamic | 0 | Alleys | Patch me up → instant ($60) · Treat the crew → instant ($150) | healing | 1 | 0 | — |
-| 29 | `chop_order` | Chop Shop Order | vehicle · dynamic | 0 | Sidewalks near shops | Take the order → delivery (named model to any chop shop before dawn, 2× value) | 2× car value | 1 | +2 | Wheelman |
-| 30 | `getaway_gig` | Getaway Gig | vehicle · dynamic | 1 | Roads; you must be driving | Take the gig → stages: drive to pickup → escape ★2 → drop-off | $350–700 | 3 | +8 | Wheelman |
-| 31 | `armored_truck` | Armored Truck | heist · triggered | 2 | Banks and shopfronts (tip or rare) | Hit it → stages: combat → breach or safecrack L3 · Inside man → check Charm DC6 ($500) | $1200–2600 / $900–1800 | 4 | +20 (★3) / +8 | Muscle, Fingers, Face |
-| 32 | `bank_job` | The Calder Bank Job | heist · fixed | 3 | The Spire bank; needs Bank Blueprints | Quiet job → stages: hack L3 → safecrack L4 → escape ★4 · Loud job → stages: combat → breach → escape ★5 | $4000–8000 / $3500–7000 | 5 | +35 / +45 | Hacker, Fingers, Wheelman |
-| 33 | `jewelry_job` | Jewelry Store After Hours | heist · fixed | 2 | Jewelry stores, 23:00–04:00 | Quiet entry → stages: hack L2 → lockpick L3 · Smash & grab → instant (★2) | $600–1300 / $350–800 | 3 | +14 / +18 | Hacker, Fingers |
-| 34 | `rob_store` | Hold-Up | robbery · fixed | 0 | Corner stores, liquor stores, diners | Hold up the register → minigame intimidate L1 · Five-finger discount → check Stealth DC3 | $70–180 / $20–60 | 2 | +7 / +2 (★1 if seen) | Muscle |
+| 18 | `undercover_sting` | Too-Good Mark | police · dynamic | 1 | Sidewalks, district heat ≥ 50 | Lift the wallet → sting (looks like minigame pickpocket L1) · Shake down → sting (looks like minigame intimidate L1) · Out the cop → instant (only once detected: Lookout or Stealth DC5) | — | 2 | +10 (★2) / +10 (★2) / −5 | Lookout |
+| 19 | `checkpoint` | Police Checkpoint | police · dynamic | 1 | Roads, district heat ≥ 50 | Grease the sergeant → instant ($200) · Pass within sight in a hot car or while wanted → ★2 | — | 2 | 0 | Face |
+| 20 | `snitch` | The Snitch | police · triggered | 1 | After a ★2+ crime: a witness walks to the precinct | Lean on them → minigame intimidate L2 · Hush money → instant ($150) · They reach the precinct → heat +20, ★1 | — | 1 | 0 / 0 | Muscle, Face |
+| 21 | `barroom_brawler` | Barroom Brawler | recruit · dynamic | 0 | Bar doors (Flats, Dockside, Market Row) | Square up → combat (fist duel) (joins free) · Buy a round → check Charm DC3 ($60; signing fee) | Muscle recruit | 2 | 0 / 0 | — |
+| 22 | `street_racer` | Street Racer | recruit · dynamic | 0 | Roads; you must be driving | Race to the finish → race (driving; joins free) · Make an offer → instant (signing fee ×1.5) | Wheelman recruit + $100–200 | 2 | 0 / 0 | — |
+| 23 | `arcade_hacker` | Arcade Hacker | recruit · dynamic | 1 | Arcade and club doors (Neon Mile, Spire) | Beat their high score → minigame hack L2 (joins free) · Pay their rate → instant (signing fee ×1.2) | Hacker recruit | 1 | 0 / 0 | — |
+| 24 | `rooftop_watcher` | Rooftop Watcher | recruit · dynamic | 0 | Sidewalks (Flats, Market Row, Dockside) | Lose a patrol → escape ★1 within 90 s (joins free) · Hire them → instant (signing fee) | Lookout recruit | 2 | 0 / 0 | — |
+| 25 | `smooth_operator` | Smooth Operator | recruit · dynamic | 1 | Sidewalks and club doors | Out-hustle them → check Charm DC5 (fail −$50; joins free) · Make an offer → instant (signing fee ×1.2) | Face recruit | 1 | 0 / 0 | — |
+| 26 | `old_safecracker` | Retired Safecracker | recruit · dynamic | 2 | Diner and bar doors | Show your touch → minigame safecrack L2 (joins free) · Pay the retainer → instant (signing fee ×1.3) | Fingers recruit | 1 | 0 / 0 | — |
+| 27 | `informant` | Informant | service · dynamic | 1 | Alleys and sidewalks | Truck schedule → instant ($300; tier 2) · Bank blueprints → instant ($900; tier 3) · Who's hiring? → instant ($80) | intel | 1 | 0 / 0 / 0 | — |
+| 28 | `street_doc` | Street Doc | service · dynamic | 0 | Alleys | Patch me up → instant ($60) · Treat the crew → instant ($150; crew injured) | healing | 1 | 0 / 0 | — |
+| 29 | `chop_order` | Chop Shop Order | vehicle · dynamic | 0 | Sidewalks near shops | Take the order → delivery (the requested model to any chop shop before dawn) | 2× car value | 1 | +2 | Wheelman |
+| 30 | `getaway_gig` | Getaway Gig | vehicle · dynamic | 1 | Roads; you must be driving | Take the gig → stages: delivery (pickup, 75 s) → escape ★2 → delivery (dropoff, 90 s) (driving) | $350–700 | 3 | +8 | Wheelman |
+| 31 | `armored_truck` | Armored Truck | heist · triggered | 2 | Banks and shopfronts (tip or rare) | Hit it → stages: combat (both sides) → minigame safecrack L3 (or a Breaching Charge) · Inside man → check Charm DC6 ($500) | $1200–2600 / $900–1800 | 4 | +20 (★3) / +8 | Muscle, Fingers, Face |
+| 32 | `bank_job` | The Calder Bank Job | heist · fixed | 3 | The Spire bank; needs Bank Blueprints | Quiet job → stages: minigame hack L3 → minigame safecrack L4 → escape ★4 (Bank Blueprints) · Loud job → stages: combat (both sides) → breach (Breaching Charge) → escape ★5 (Bank Blueprints; Breaching Charge) | $4000–8000 / $3500–7000 | 5 | +35 / +45 | Hacker, Fingers, Wheelman |
+| 33 | `jewelry_job` | Jewelry Store After Hours | heist · fixed | 2 | Jewelry stores, 23:00–04:00 | Quiet entry → stages: minigame hack L2 → minigame lockpick L3 (Lockpick Set) · Smash & grab → instant | $600–1300 / $350–800 | 3 | +14 / +18 (★2) | Hacker, Fingers |
+| 34 | `rob_store` | Hold-Up | robbery · fixed | 0 | Corner stores, liquor stores, diners | Hold up the register → minigame intimidate L1 · Five-finger discount → check Stealth DC3 | $70–180 / $20–60 | 2 | +7 (★1 if seen or reported) / +2 | Muscle |
 | 35 | `extort_store` | Protection Pitch | racket · fixed | 0 | Small shops where no rival holds > 50 % | Lean on them → minigame intimidate L2 · Sell them insurance → check Charm DC4 | racket $40–80 / $30–60 per night | 2 | +5 / +1 | Muscle, Face |
-| 36 | `boss_showdown` | Boss Showdown | gang · fixed | 0 | Rival HQ when its control ≤ 25 % | Storm the HQ → combat (boss) · Buy them out → check Charm DC6 ($3000; fail → fight) | district + $500–1200 | 5 | +15 | Muscle |
+| 36 | `boss_showdown` | Boss Showdown | gang · fixed | 0 | Rival HQ when its control ≤ 25 % | Storm the HQ → combat (boss) · Buy them out → check Charm DC6 ($3000; fail → fight) | district + $500–1200 | 5 | +15 / 0 | Muscle |
 <!-- /generated:encounters -->
 
 ## B.12 Crew
@@ -545,17 +557,20 @@ them in the party, or 40 XP per night on the Train assignment.
 | `ex_cop` | Ex-Cop | Escape meters fill 15 % faster while they are in the party |
 <!-- /generated:traits -->
 
-- **Party:** take 1–3 crew into the night (party size by rep tier). They follow, fight, ride with you
-  (a 2-seat car leaves extra crew to make their own way home), and fire abilities on Z / X / C.
+- **Party:** take 1–3 crew into the night (party size is capped by rep tier, B.15). They follow, fight, ride with
+  you (a 2-seat car leaves extra crew to make their own way home), and fire abilities on Z / X / C; every ability
+  is centred on you. A recruit hired on the street joins the party at once if there is room, otherwise they wait at
+  the safehouse.
 - **Loyalty (0–100, start 60):** +3 per paid night, +5 per score ≥ $1,000 with them; −25 if unpaid, −10 if jailed,
   −5 if injured. Below 15 at dawn they walk out (Loyal never does).
 - **Status:** ready, injured (2 nights, Tough −1, Med Bay heals twice as fast) or jailed (2 nights, Lawyer −1;
   bail at the safehouse for $200 × nights left).
-- **Assignments for crew left home:** Rest (loyalty +3, injuries heal an extra night), Hustle ($30–90 × safehouse
-  district wealth, 10 % chance of +5 heat), Guard rackets (each guard protects 3 rackets from rival hits), Train
+- **Assignments for crew left home:** Rest (loyalty +3, injuries heal an extra night), Hustle ($30–90 × The Flats
+  wealth, 10 % chance of +5 heat there), Guard rackets (each guard protects 3 rackets from rival hits), Train
   (+40 XP).
 - **Customization:** gang name and colour (your outfit, crew jackets, tags and turf on the map); per member: name,
-  nickname, jacket colour, hat (none, cap, beanie, fedora, bandana) and weapon from your stash.
+  nickname, jacket colour, hat (none, cap, beanie, fedora, bandana) and weapon: any weapon type you own (crew guns
+  never run dry and do not use your ammo).
 
 ## B.13 Rival factions and turf
 
@@ -598,7 +613,7 @@ them in the party, or 40 XP per night on the Train assignment.
 | `breaching_charge` | Breaching Charge | tool | Opens armored doors and vaults instantly (loud, single use) | $500 | 3 | Armory |
 | `bandages` | Bandages | consumable | Heal 30 (T) | $40 | 0 | Clinic |
 | `medkit` | Medkit | consumable | Heal 75 (T) | $120 | 0 | Clinic |
-| `disguise_kit` | Disguise Kit | consumable | −2★ if unseen; clears the hot car flag on foot (G) | $200 | 1 | Outfitter |
+| `disguise_kit` | Disguise Kit | consumable | −2★ if no officer can see you (G) | $200 | 1 | Outfitter |
 | `outfit_street` | Street Clothes | outfit | No modifier | — | 0 | — |
 | `outfit_hoodie` | Hoodie | outfit | Witness calls take 30 % longer | $120 | 0 | Outfitter |
 | `outfit_tracksuit` | Tracksuit | outfit | Sprint +8 %, stamina regen +20 % | $150 | 0 | Outfitter |
@@ -622,7 +637,12 @@ Weapons are listed in B.9. Shops (field POIs): **Armory** (weapons, ammo, armor,
 <!-- /generated:upgrades -->
 
 **Cash flow per night:** + street scores, cars, rackets, tribute, crew hustles; − wages, bribes, fees, purchases,
-bail. Start: $250 banked, fists, Street Clothes, 2 Bandages, Spray Can. Rackets pay nightly unless hit.
+bail. Payments on the street take carried cash first, then banked. Start: $250 banked, fists, Street Clothes,
+2 Bandages, a Spray Can (5 uses). Rackets pay nightly unless hit.
+
+**Garage:** park a car by a safehouse door and keep it from the Safehouse screen (not while it is hot, and never a
+police or armored vehicle). It waits outside your safehouse each night with its paint and condition; if it is
+wrecked or chopped the garage is empty again.
 
 ## B.15 Progression and escalation
 
@@ -637,9 +657,9 @@ bail. Start: $250 banked, fists, Street Clothes, 2 Bandages, Spray Can. Rackets 
 <!-- /generated:tiers -->
 
 Each tier gained grants +1 attribute point (Brawn, Nerve, Charm, Stealth or Tech; start 2/2/2/2/1, max 10), spent
-in the Night Report. Attributes: Brawn (+8 % melee damage and +5 max HP per point), Nerve (intimidate band +5 % per
-point), Charm (checks; shop prices −2 % per point), Stealth (being seen −4 % per point; pickpocket suspicion −5 % per
-point), Tech (hack time +6 % per point; hotwire flash time +5 % per point).
+in the Night Report. Attributes: Brawn (+8 % melee damage and +5 max HP per point), Nerve (checks; the intimidate
+minigame, B.10), Charm (checks; shop prices −2 % per point), Stealth (being seen −4 % per point; checks; the lockpick
+and pickpocket minigames, B.10), Tech (checks; the safecrack, hack and hotwire minigames, B.10).
 
 Escalation sources: rep tier (police and rival multipliers above), district heat tiers (B.8), faction aggression
 (B.13), and encounter tiers (bigger scores need higher tiers and bring bigger wanted levels).
@@ -647,14 +667,17 @@ Escalation sources: rep tier (police and rival multipliers above), district heat
 ## B.16 Night cycle and the day phase
 
 - 21:00 → 05:00 over 540 real seconds (≈67.5 s per game hour). Darkness deepens until 01:00 and lifts towards dawn.
-- 04:30 "Dawn is coming" warning. At 05:00 the night ends once you are unwanted (overtime otherwise).
-- Safehouse door (E): bank carried cash, heal to full (one game hour), swap the party with crew who are home, save,
-  or call it a night early.
+- 04:30 "Dawn is coming" warning. At 05:00 the night ends once you are unwanted (overtime otherwise). Dawn heals
+  you to full.
+- Safehouse door (E; while wanted, only when no officer sees you, and going in clears wanted): bank carried cash,
+  heal to full (one game hour), swap the party with crew who are home, save, or call it a night early.
 - **Night Report:** income lines, wages (unpaid → loyalty −25), racket hits, tribute, crew XP and level-ups,
   injuries and jail countdowns, walkouts, heat decay per district, faction control regeneration, attribute points,
-  three generated headlines.
+  three headlines: the night's own news (arrests, loose lips) first, then lines generated from the night (best
+  score, cars stolen, hottest district, a Lights Out, a busy night), then filler.
 - **Safehouse screen:** Crew (roster, customize, party, assignments, bail), Stash (equip weapons, outfit, items),
-  Upgrades, Turf (factions, control, aggression), Save, Hit the Streets. Autosave after every report.
+  Upgrades, Turf (factions, control, aggression), Save, Hit the Streets. Autosave after every report. Esc opens a
+  menu with the city map, controls, settings, and save and quit.
 
 ## B.17 UI and UX
 
@@ -664,6 +687,8 @@ Escalation sources: rep tier (police and rival multipliers above), district heat
   events; centre banners for big moments.
 - **Screens:** Title, New Game (gang name, colour, seed), Pause, City Map (turf, POIs, legend), Safehouse
   (tabs), Shop, Recruit, Minigame, Night Report, Pinched / Lights Out, Crowned, Settings, Controls, Save/Load.
+- **Crew & Stash on the street (Tab):** view the crew and equip weapons; party, assignments, bail, looks and outfits
+  change only at a safehouse.
 - **Readability and accessibility:** icons + pips + colour; police vision cones; witness progress rings; pause any
   time; settings for screen shake, flashing police lights (reduced mode), master/music/SFX volume and an FPS meter.
 
@@ -678,7 +703,9 @@ confirms, and a generative night-music loop that adds drums while you are wanted
 Saved: seed, night number, gang (name, colour), player (attributes, unspent points, health, banked cash, rep,
 weapons and ammo, inventory, outfit, equipped weapon), crew roster (all fields), party, district heat and rackets,
 faction control, aggression and defeated flags, upgrades, flags and intel, garage car, statistics, settings.
-Mid-night saves are only made in a safehouse and resume there at the saved time. Version field + migrations.
+Mid-night saves are only made in a safehouse and resume there at the saved time with your carried cash, health,
+armor and ammo; the night's income lines and the crew XP earned before the save are not kept. Version field +
+migrations.
 
 ## B.20 Machine-readable data
 
@@ -696,11 +723,17 @@ Mid-night saves are only made in a safehouse and resume there at the saved time.
 
 ## B.21 Testing and quality plan
 
-- **Unit (Vitest):** RNG determinism; data validation (every cross-reference resolves); GDD ↔ data consistency;
-  city generation invariants (connectivity, POIs, boundaries, doors, determinism); vehicle physics (top speed, no
-  wall tunnelling); heat (wanted escape, tiers, decay); witness flow; director eligibility and determinism;
-  resolution odds and payout scaling; crew XP, wages and loyalty; turf control and capture; night report maths;
-  save round trip, migration and corruption handling; minigame logic for all six.
+- **Unit and simulation (Vitest, `tests/`):** RNG determinism; data validation (every cross-reference resolves);
+  GDD ↔ data consistency (generated tables, quoted numbers, referenced files and scripts); city generation
+  invariants for several seeds (boundaries, services, road connectivity, doors, crosswalks, determinism); vehicle
+  physics (top speed, no wall tunnelling, steering and braking); check odds, prices, costs and payout scaling;
+  minigame logic for all six (a scripted perfect player wins every level, Esc fails, failure paths, difficulty
+  rises with level); heat, witnesses, escape, arrest and the director (eligibility, determinism, the active cap);
+  economy (shops, chop quotes, turf, capture, party limits, bail, garage); the night report (wages, loyalty, XP,
+  rackets, decay, determinism); save round trip, migration and corruption handling. Simulation tests run the real
+  game loop headless in Node (a stub canvas): every encounter is placed in the generated city and its actors run;
+  the checkpoint flags a wanted player; a whole night runs from 21:00 to the report; a sustained 5★ chase stays
+  inside the entity budgets (A.4).
 - **Smoke (Playwright, headless Chromium, production build):** boot, start a new game, walk, open a card, play a
   minigame, enter and drive a car, raise and lose a wanted level, save, reload, continue; no console errors;
   screenshots.
