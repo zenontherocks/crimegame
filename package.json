@@ -1,0 +1,29 @@
+{
+  "name": "gutter-crown",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gutter Crown — a top-down browser crime sandbox (TypeScript + Canvas 2D + Preact).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "node scripts/smoke.mjs",
+    "docs:gen": "node --experimental-strip-types scripts/gen-docs.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

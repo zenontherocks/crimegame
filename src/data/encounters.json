@@ -1,0 +1,658 @@
+{
+  "director": { "interval": 6, "maxActive": 4, "minDist": 350, "maxDist": 900, "adjacentWeight": 0.35, "noticeRadius": 260, "snitchChance": 0.4, "ambushCheckEvery": 25 },
+  "encounters": [
+    {
+      "id": "fat_wallet", "name": "Fat Wallet", "category": "street", "kind": "dynamic", "tier": 0,
+      "where": "Sidewalks, any district (rich districts weighted)",
+      "districts": { "neon_mile": 3, "the_spire": 3, "hillcrest": 2, "market_row": 2, "dockside": 1, "flats": 0.5 },
+      "weight": 3, "cooldown": 15, "expiry": 110, "danger": 1, "icon": "cash", "location": "sidewalk",
+      "description": "Someone flashing a thick fold of cash on the street.",
+      "actors": [{ "key": "mark", "archetype": "wealthy", "behavior": "wander", "focus": true }],
+      "crewEdge": ["face", "muscle"],
+      "approaches": [
+        { "id": "lift", "label": "Lift the wallet", "type": "minigame", "minigame": "pickpocket", "level": 1,
+          "success": { "text": "Wallet lifted.", "cash": [60, 140], "rep": 6, "heat": 2, "crime": "pickpocket" },
+          "fail": { "text": "They felt it — and they're yelling for the cops.", "heat": 3, "crime": "pickpocket", "report": true } },
+        { "id": "shake", "label": "Shake down", "type": "minigame", "minigame": "intimidate", "level": 1,
+          "success": { "text": "They hand it over without a fuss.", "cash": [80, 170], "rep": 8, "heat": 5, "crime": "mugging" },
+          "fail": { "text": "They bolt, screaming.", "heat": 3, "crime": "mugging", "report": true } }
+      ]
+    },
+    {
+      "id": "last_call_stumbler", "name": "Last Call Stumbler", "category": "street", "kind": "dynamic", "tier": 0,
+      "where": "Bar doors, 23:00–04:00",
+      "districts": { "neon_mile": 3, "flats": 2, "market_row": 2, "dockside": 2, "hillcrest": 0.5 },
+      "hours": [23, 4], "weight": 2, "cooldown": 30, "expiry": 120, "danger": 1, "icon": "cash",
+      "location": "door", "doors": ["bar", "club", "casino"],
+      "description": "Three drinks past sensible and weaving down the sidewalk.",
+      "actors": [{ "key": "drunk", "archetype": "drunk", "behavior": "stagger", "focus": true }],
+      "crewEdge": ["face"],
+      "approaches": [
+        { "id": "lift", "label": "Lift the wallet", "type": "minigame", "minigame": "pickpocket", "level": 0,
+          "success": { "text": "Easy money.", "cash": [30, 90], "rep": 4, "heat": 1, "crime": "pickpocket" },
+          "fail": { "text": "Even drunk, they noticed.", "heat": 2, "crime": "pickpocket", "report": true } },
+        { "id": "cab", "label": "Pour them into a cab", "type": "instant",
+          "success": { "text": "Good deed done. The neighborhood notices.", "cash": [10, 25], "rep": 10, "heat": -4, "despawn": true } }
+      ]
+    },
+    {
+      "id": "lost_tourist", "name": "Lost Tourist", "category": "street", "kind": "dynamic", "tier": 0,
+      "where": "Sidewalks",
+      "districts": { "neon_mile": 2, "the_spire": 2, "market_row": 2, "dockside": 1, "hillcrest": 1, "flats": 0.5 },
+      "weight": 2, "cooldown": 25, "expiry": 110, "danger": 1, "icon": "cash", "location": "sidewalk",
+      "description": "Map upside down, camera around the neck, wallet in the back pocket.",
+      "actors": [{ "key": "tourist", "archetype": "tourist", "behavior": "idle", "focus": true }],
+      "crewEdge": ["face"],
+      "approaches": [
+        { "id": "tour", "label": "Guided tour", "type": "check", "check": { "attr": "charm", "dc": 4 },
+          "success": { "text": "A 'guided tour' and a generous tip.", "cash": [90, 200], "rep": 8, "heat": 2, "despawn": true },
+          "fail": { "text": "They smell a hustle and walk off.", "heat": 1, "despawn": true } },
+        { "id": "lift", "label": "Lift the wallet", "type": "minigame", "minigame": "pickpocket", "level": 1,
+          "success": { "text": "Souvenir acquired.", "cash": [50, 120], "rep": 5, "heat": 2, "crime": "pickpocket" },
+          "fail": { "text": "\"Thief! Police!\"", "heat": 3, "crime": "pickpocket", "report": true } },
+        { "id": "help", "label": "Point the way", "type": "instant",
+          "success": { "text": "They thank you with a few bucks.", "cash": [5, 20], "rep": 3, "despawn": true } }
+      ]
+    },
+    {
+      "id": "idling_van", "name": "Idling Delivery Van", "category": "vehicle", "kind": "dynamic", "tier": 0,
+      "where": "Lots and alleys",
+      "districts": { "market_row": 3, "dockside": 3, "flats": 2, "neon_mile": 1, "the_spire": 1 },
+      "weight": 2, "cooldown": 40, "expiry": 120, "danger": 1, "icon": "key", "location": "lot",
+      "description": "Engine running, back doors open, the courier inside a shop with a clipboard.",
+      "actors": [{ "key": "courier", "archetype": "civilian", "behavior": "idle", "offset": 46 }],
+      "vehicles": [{ "key": "van", "model": "haul_van", "state": "running", "focus": true }],
+      "payoutText": "car + $150–300 cargo / $30–100", "crewEdge": [],
+      "approaches": [
+        { "id": "take", "label": "Take the van", "type": "instant", "requires": [{ "type": "onFoot" }],
+          "success": { "text": "Keys in the ignition. A chop shop will pay for van and cargo.", "vehicle": "van", "cargo": [150, 300], "rep": 5, "heat": 4, "crime": "car_theft" } },
+        { "id": "swipe", "label": "Swipe a package", "type": "instant",
+          "success": { "text": "One box lighter.", "cash": [30, 100], "rep": 3, "heat": 2, "crime": "theft" } }
+      ]
+    },
+    {
+      "id": "unattended_luxury", "name": "Unattended Luxury Car", "category": "vehicle", "kind": "dynamic", "tier": 1,
+      "where": "Lots and driveways (Hillcrest, Spire, Neon Mile)",
+      "districts": { "hillcrest": 4, "the_spire": 3, "neon_mile": 2 },
+      "weight": 2, "cooldown": 40, "expiry": 150, "danger": 2, "icon": "key", "location": "lot",
+      "description": "A pristine sports car and nobody watching it.",
+      "vehicles": [{ "key": "car", "model": "vantage_s", "state": "locked", "focus": true }],
+      "payoutText": "car / $60–180", "crewEdge": ["wheelman"],
+      "approaches": [
+        { "id": "hotwire", "label": "Hotwire", "type": "minigame", "minigame": "hotwire", "level": 2, "requires": [{ "type": "onFoot" }],
+          "success": { "text": "The engine purrs. A chop shop pays well for this.", "vehicle": "car", "rep": 8, "heat": 5, "crime": "car_theft" },
+          "fail": { "text": "The alarm screams.", "heat": 3, "crime": "alarm", "noise": 280 } },
+        { "id": "smash", "label": "Smash & grab", "type": "instant",
+          "success": { "text": "Glass everywhere; a designer bag in hand.", "cash": [60, 180], "rep": 4, "heat": 4, "crime": "theft", "noise": 260 } }
+      ]
+    },
+    {
+      "id": "atm_service", "name": "ATM Service Window", "category": "theft", "kind": "dynamic", "tier": 1,
+      "where": "ATM walls (Market Row, Spire, Neon Mile)",
+      "districts": { "market_row": 3, "the_spire": 3, "neon_mile": 2 },
+      "weight": 2, "cooldown": 60, "expiry": 120, "danger": 2, "icon": "cash",
+      "location": "door", "doors": ["bank", "corner_store", "liquor", "diner"],
+      "description": "A technician has the ATM open for servicing. One bored guard.",
+      "actors": [
+        { "key": "tech", "archetype": "civilian", "behavior": "idle", "offset": 18 },
+        { "key": "guard", "archetype": "guard", "behavior": "guard", "weapon": "pistol", "offset": 40 }
+      ],
+      "props": [{ "key": "atm", "kind": "atm", "focus": true }],
+      "crewEdge": ["hacker"],
+      "approaches": [
+        { "id": "jack", "label": "Jack the ATM", "type": "minigame", "minigame": "hack", "level": 2, "requires": [{ "type": "itemOrRole", "item": "hacking_rig", "role": "hacker" }],
+          "success": { "text": "The ATM spits out twenties.", "cash": [180, 380], "rep": 12, "heat": 8 },
+          "fail": { "text": "Tamper alarm!", "heat": 4, "crime": "alarm", "wanted": 1 } },
+        { "id": "grab", "label": "Grab the cassette", "type": "instant",
+          "success": { "text": "You rip out the cash cassette and run.", "cash": [250, 450], "rep": 14, "heat": 12, "wanted": 2, "hostile": true } }
+      ]
+    },
+    {
+      "id": "dark_house", "name": "Dark House", "category": "burglary", "kind": "dynamic", "tier": 1,
+      "where": "House doors, 22:00–04:00",
+      "districts": { "hillcrest": 4, "flats": 2, "market_row": 1 },
+      "hours": [22, 4], "weight": 2, "cooldown": 40, "expiry": 150, "danger": 2, "icon": "key",
+      "location": "door", "doors": ["house", "mansion"],
+      "description": "Lights off, car gone, mail piling up.",
+      "props": [{ "key": "door", "kind": "door", "focus": true }],
+      "crewEdge": ["fingers", "muscle"],
+      "approaches": [
+        { "id": "pick", "label": "Pick the back door", "type": "minigame", "minigame": "lockpick", "level": 2, "requires": [{ "type": "item", "id": "lockpick_set" }],
+          "success": { "text": "In and out with the valuables.", "cash": [150, 380], "rep": 12, "heat": 6 },
+          "fail": { "text": "A dog starts barking.", "heat": 3, "crime": "burglary", "noise": 200 } },
+        { "id": "kick", "label": "Kick it in", "type": "check", "check": { "attr": "brawn", "dc": 3, "weaponBonus": "crowbar" },
+          "success": { "text": "Door off its hinges; grab what you can.", "cash": [120, 300], "rep": 10, "heat": 9, "crime": "burglary", "noise": 220 },
+          "fail": { "text": "The alarm goes off.", "heat": 6, "crime": "alarm", "wanted": 1 } }
+      ]
+    },
+    {
+      "id": "construction_copper", "name": "Copper at the Site", "category": "theft", "kind": "dynamic", "tier": 0,
+      "where": "Construction sites",
+      "districts": { "dockside": 3, "flats": 2, "market_row": 1, "the_spire": 1 },
+      "weight": 1.5, "cooldown": 60, "expiry": 150, "danger": 1, "icon": "key", "location": "construction",
+      "description": "Spools of copper wire and the foreman's pickup, nobody on shift.",
+      "props": [{ "key": "spools", "kind": "copper", "focus": true }],
+      "vehicles": [{ "key": "pickup", "model": "teamster_pickup", "state": "locked", "offset": 64 }],
+      "payoutText": "$80–180 / car + $100–200 cargo", "crewEdge": ["lookout", "wheelman"],
+      "approaches": [
+        { "id": "strip", "label": "Strip the copper", "type": "channel", "duration": 5, "noise": 140,
+          "success": { "text": "Copper bundled and sold to a scrapper.", "cash": [80, 180], "rep": 6, "heat": 4, "crime": "theft" } },
+        { "id": "pickup", "label": "Hotwire the foreman's pickup", "type": "minigame", "minigame": "hotwire", "level": 1, "requires": [{ "type": "onFoot" }],
+          "success": { "text": "The bed is full of tools — a chop shop will pay.", "vehicle": "pickup", "cargo": [100, 200], "rep": 6, "heat": 4, "crime": "car_theft" },
+          "fail": { "text": "Sparks, nothing. Someone heard that.", "heat": 2, "noise": 160 } }
+      ]
+    },
+    {
+      "id": "card_game", "name": "Back-Room Card Game", "category": "racket", "kind": "dynamic", "tier": 1,
+      "where": "Bar and club doors, 22:00–04:00",
+      "districts": { "neon_mile": 4, "dockside": 2, "market_row": 2, "flats": 1 },
+      "hours": [22, 4], "weight": 1.5, "cooldown": 60, "expiry": 150, "danger": 3, "icon": "cash",
+      "location": "door", "doors": ["bar", "club", "casino"],
+      "description": "A folding table, three players and a fat pot.",
+      "actors": [
+        { "key": "dealer", "archetype": "contact", "behavior": "idle", "focus": true },
+        { "key": "players", "archetype": "thug", "count": 3, "behavior": "idle", "weapon": "bat", "offset": 30 }
+      ],
+      "props": [{ "key": "table", "kind": "table" }],
+      "crewEdge": ["face", "muscle"],
+      "approaches": [
+        { "id": "play", "label": "Play crooked", "type": "check", "check": { "attr": "charm", "dc": 4 }, "cost": 100,
+          "success": { "text": "Aces up your sleeve pay off.", "cash": [250, 400], "rep": 6 },
+          "fail": { "text": "The house wins. Your stake is gone." } },
+        { "id": "rob", "label": "Rob the table", "type": "minigame", "minigame": "intimidate", "level": 3,
+          "success": { "text": "They push the pot across the table.", "cash": [300, 600], "rep": 18, "heat": 10, "crime": "robbery" },
+          "fail": { "text": "Chairs go flying — fight!", "heat": 4, "hostile": true,
+            "escalate": { "target": "all", "success": { "text": "Table cleared, pot taken.", "cash": [200, 450], "rep": 15, "heat": 6 } } } }
+      ]
+    },
+    {
+      "id": "loan_shark_job", "name": "Loan Shark's Errand", "category": "racket", "kind": "dynamic", "tier": 0,
+      "where": "Sidewalks (Flats, Market Row, Dockside)",
+      "districts": { "flats": 3, "market_row": 3, "dockside": 2 },
+      "weight": 1.5, "cooldown": 60, "expiry": 120, "danger": 2, "icon": "fist", "location": "sidewalk",
+      "description": "A loan shark needs a runner leaned on. The runner is close — and fast.",
+      "actors": [
+        { "key": "shark", "archetype": "contact", "behavior": "idle", "focus": true },
+        { "key": "debtor", "archetype": "civilian", "behavior": "debtor", "offset": 220 }
+      ],
+      "crewEdge": ["lookout"],
+      "approaches": [
+        { "id": "collect", "label": "Collect the debt", "type": "chase", "duration": 60, "target": "debtor",
+          "success": { "text": "Debt collected. The shark pays your cut.", "cash": [120, 240], "rep": 12, "heat": 3 },
+          "fail": { "text": "The runner got away.", "rep": -2 } }
+      ]
+    },
+    {
+      "id": "rival_patrol", "name": "Rival Patrol", "category": "gang", "kind": "dynamic", "tier": 0,
+      "where": "Rival turf sidewalks", "rivalTurf": true,
+      "weight": 2.5, "cooldown": 30, "expiry": 120, "danger": 3, "icon": "fist", "location": "sidewalk",
+      "requires": [{ "type": "factionAlive" }],
+      "description": "A crew walking their block like they own it. They do — for now.",
+      "actors": [{ "key": "crew", "archetype": "gang", "faction": "owner", "count": [2, 4], "behavior": "patrol", "focus": true }],
+      "crewEdge": ["muscle"],
+      "approaches": [
+        { "id": "jump", "label": "Jump them", "type": "combat", "target": "all",
+          "success": { "text": "Their crew is on the pavement.", "cash": [40, 120], "rep": 15, "heat": 4, "turf": -6, "aggression": 12 } },
+        { "id": "stare", "label": "Stare them down", "type": "check", "check": { "attr": "nerve", "dc": 4 },
+          "success": { "text": "They decide you're not worth it.", "rep": 4 },
+          "fail": { "text": "\"You lost?\" — they swing first.", "hostile": true,
+            "escalate": { "target": "all", "success": { "text": "They picked the wrong fight.", "cash": [40, 120], "rep": 15, "heat": 4, "turf": -6, "aggression": 12 } } } }
+      ]
+    },
+    {
+      "id": "rival_stash", "name": "Rival Stash House", "category": "gang", "kind": "dynamic", "tier": 1,
+      "where": "Rival turf buildings", "rivalTurf": true,
+      "weight": 1.5, "cooldown": 90, "expiry": 180, "danger": 4, "icon": "fist",
+      "location": "door", "doors": ["warehouse", "apartment", "house", "shop"],
+      "requires": [{ "type": "factionAlive" }],
+      "description": "Their stash house: cash, product and a few bored guards.",
+      "actors": [
+        { "key": "guards", "archetype": "gang", "faction": "owner", "count": 3, "behavior": "guard", "offset": 36 },
+        { "key": "lieutenant", "archetype": "lieutenant", "faction": "owner", "behavior": "guard", "offset": 24 }
+      ],
+      "props": [{ "key": "door", "kind": "door", "focus": true }],
+      "crewEdge": ["muscle", "fingers"],
+      "approaches": [
+        { "id": "raid", "label": "Raid it", "type": "combat", "target": "all",
+          "success": { "text": "Stash house cleaned out.", "cash": [300, 650], "rep": 30, "heat": 8, "turf": -12, "aggression": 20 } },
+        { "id": "sneak", "label": "Slip in the back", "type": "minigame", "minigame": "lockpick", "level": 3, "requires": [{ "type": "item", "id": "lockpick_set" }],
+          "success": { "text": "In and out before they look up.", "cash": [200, 450], "rep": 20, "heat": 4, "turf": -8, "aggression": 8 },
+          "fail": { "text": "A guard spots you!", "hostile": true,
+            "escalate": { "target": "all", "success": { "text": "Stash house cleaned out.", "cash": [300, 650], "rep": 30, "heat": 8, "turf": -12, "aggression": 20 } } } }
+      ]
+    },
+    {
+      "id": "rival_tag", "name": "Rival Tag", "category": "gang", "kind": "dynamic", "tier": 0,
+      "where": "Rival turf walls", "rivalTurf": true,
+      "weight": 2.5, "cooldown": 20, "expiry": 150, "danger": 1, "icon": "fist", "location": "wall",
+      "requires": [{ "type": "factionAlive" }],
+      "description": "Their tag, fresh on the wall. Paint over it and the street notices.",
+      "props": [{ "key": "tag", "kind": "tag", "focus": true }],
+      "crewEdge": ["lookout"],
+      "approaches": [
+        { "id": "paint", "label": "Paint over it", "type": "channel", "duration": 3, "noise": 90, "requires": [{ "type": "item", "id": "spray_can" }],
+          "success": { "text": "Your colours now.", "rep": 8, "heat": 2, "turf": -4, "aggression": 5, "consume": "spray_can" } }
+      ]
+    },
+    {
+      "id": "alley_handoff", "name": "Back-Alley Handoff", "category": "gang", "kind": "dynamic", "tier": 1,
+      "where": "Alleys in rival turf", "rivalTurf": true,
+      "weight": 1.5, "cooldown": 60, "expiry": 120, "danger": 3, "icon": "fist", "location": "alley",
+      "requires": [{ "type": "factionAlive" }],
+      "description": "Two of theirs swapping a duffel of product for cash.",
+      "actors": [
+        { "key": "dealers", "archetype": "gang", "faction": "owner", "count": 2, "behavior": "idle", "offset": 20 },
+        { "key": "buyer", "archetype": "contact", "behavior": "idle", "offset": 26 }
+      ],
+      "props": [{ "key": "duffel", "kind": "duffel", "focus": true }],
+      "crewEdge": ["muscle"],
+      "approaches": [
+        { "id": "rip", "label": "Rip them off", "type": "combat", "target": "all",
+          "success": { "text": "The duffel is yours.", "cash": [200, 480], "rep": 20, "heat": 6, "turf": -6, "aggression": 15 } },
+        { "id": "tip", "label": "Call it in", "type": "instant",
+          "success": { "text": "An anonymous tip. Sirens head their way, not yours.", "rep": -5, "heat": -10, "turf": -5, "despawn": true } }
+      ]
+    },
+    {
+      "id": "turf_brawl", "name": "Turf War Brawl", "category": "gang", "kind": "dynamic", "tier": 1,
+      "where": "Rival turf sidewalks", "rivalTurf": true, "special": "brawl",
+      "weight": 1, "cooldown": 90, "expiry": 90, "danger": 3, "icon": "fist", "location": "sidewalk",
+      "requires": [{ "type": "factionAlive" }, { "type": "otherFactionAlive" }],
+      "description": "Two outfits settling a border dispute with fists and bats.",
+      "actors": [
+        { "key": "locals", "archetype": "gang", "faction": "owner", "count": 3, "behavior": "brawl", "focus": true },
+        { "key": "outsiders", "archetype": "gang", "faction": "other", "count": 3, "behavior": "brawl", "offset": 40 }
+      ],
+      "crewEdge": ["muscle"],
+      "approaches": [
+        { "id": "wade", "label": "Wade in", "type": "combat", "target": "all",
+          "success": { "text": "Both crews limp home.", "cash": [60, 160], "rep": 25, "heat": 6, "turf": -4, "turfOther": -4, "aggression": 8, "aggressionOther": 8 } },
+        { "id": "back", "label": "Back the locals", "type": "combat", "target": "other",
+          "success": { "text": "The locals owe you one.", "rep": 15, "heat": 4, "turf": 2, "turfOther": -6, "aggression": -10, "aggressionOther": 10 } }
+      ]
+    },
+    {
+      "id": "rival_ambush", "name": "Ambush!", "category": "gang", "kind": "triggered", "trigger": "aggression", "tier": 1,
+      "where": "Near you when a faction's aggression ≥ 40", "special": "ambush", "forced": true,
+      "weight": 1, "cooldown": 150, "expiry": 120, "danger": 4, "icon": "fist", "location": "road",
+      "description": "A car full of rivals screeches up. They came for you.",
+      "actors": [{ "key": "hitters", "archetype": "gang", "faction": "owner", "count": [3, 4], "behavior": "ambush", "focus": true }],
+      "vehicles": [{ "key": "car", "model": "brawler_gt", "state": "ambush" }],
+      "crewEdge": ["muscle", "wheelman"],
+      "approaches": [
+        { "id": "fight", "label": "Fight back", "type": "combat", "target": "all",
+          "success": { "text": "Ambush broken.", "cash": [50, 150], "rep": 20, "heat": 4, "turf": -6, "aggression": -10 } },
+        { "id": "clear", "label": "Get clear", "type": "evade", "distance": 520, "duration": 6,
+          "success": { "text": "You lost them." } }
+      ]
+    },
+    {
+      "id": "crooked_cop", "name": "Crooked Cop", "category": "police", "kind": "dynamic", "tier": 0,
+      "where": "Lots and roads, district heat ≥ 25", "anyDistrict": true, "heat": [25, 100],
+      "weight": 1.5, "cooldown": 90, "expiry": 120, "danger": 1, "icon": "badge", "location": "lot",
+      "description": "An officer leaning on a cruiser who could 'lose some paperwork'.",
+      "actors": [{ "key": "cop", "archetype": "crooked_cop", "behavior": "idle", "focus": true }],
+      "vehicles": [{ "key": "cruiser", "model": "cpd_interceptor", "state": "parked", "offset": 30 }],
+      "crewEdge": ["face"],
+      "approaches": [
+        { "id": "paperwork", "label": "Lose the paperwork", "type": "instant", "costPerHeatTier": 120,
+          "success": { "text": "Heat in this district drops.", "heat": -20 } },
+        { "id": "routes", "label": "Buy patrol routes", "type": "instant", "cost": 150,
+          "success": { "text": "Patrol routes on your minimap until dawn.", "revealPolice": true } }
+      ]
+    },
+    {
+      "id": "undercover_sting", "name": "Too-Good Mark", "category": "police", "kind": "dynamic", "tier": 1,
+      "where": "Sidewalks, district heat ≥ 50", "anyDistrict": true, "heat": [50, 100], "special": "sting",
+      "weight": 1.5, "cooldown": 60, "expiry": 110, "danger": 2, "icon": "cash", "location": "sidewalk",
+      "disguise": { "name": "Fat Wallet", "description": "Someone flashing a thick fold of cash on the street.", "danger": 1 },
+      "detect": { "attr": "stealth", "dc": 5, "role": "lookout" },
+      "description": "An undercover officer baiting pickpockets.",
+      "actors": [{ "key": "mark", "archetype": "undercover", "behavior": "wander", "focus": true }],
+      "crewEdge": ["lookout"],
+      "approaches": [
+        { "id": "lift", "label": "Lift the wallet", "type": "instant", "hiddenWhenDetected": true, "displayAs": { "type": "minigame", "minigame": "pickpocket", "level": 1 },
+          "success": { "text": "It's a sting! Cops everywhere!", "wanted": 2, "heat": 10, "sting": true } },
+        { "id": "shake", "label": "Shake down", "type": "instant", "hiddenWhenDetected": true, "displayAs": { "type": "minigame", "minigame": "intimidate", "level": 1 },
+          "success": { "text": "It's a sting! Cops everywhere!", "wanted": 2, "heat": 10, "sting": true } },
+        { "id": "out", "label": "Out the cop", "type": "instant", "detectedOnly": true,
+          "success": { "text": "You point out the plainclothes cop. The street loves it.", "rep": 20, "heat": -5, "despawn": true } }
+      ]
+    },
+    {
+      "id": "checkpoint", "name": "Police Checkpoint", "category": "police", "kind": "dynamic", "tier": 1,
+      "where": "Roads, district heat ≥ 50", "anyDistrict": true, "heat": [50, 100], "special": "checkpoint",
+      "weight": 1, "cooldown": 120, "expiry": 150, "danger": 2, "icon": "badge", "location": "road",
+      "description": "Two cruisers across the lane and a sergeant checking plates. Hot cars and wanted faces get flagged.",
+      "actors": [
+        { "key": "sergeant", "archetype": "police", "behavior": "checkpoint", "focus": true },
+        { "key": "officer", "archetype": "police", "behavior": "checkpoint", "offset": 30 }
+      ],
+      "vehicles": [{ "key": "block1", "model": "cpd_interceptor", "state": "block" }, { "key": "block2", "model": "cpd_interceptor", "state": "block" }],
+      "crewEdge": ["face"],
+      "approaches": [
+        { "id": "grease", "label": "Grease the sergeant", "type": "instant", "cost": 200,
+          "success": { "text": "Waved through for the rest of the night.", "waveThrough": true } }
+      ]
+    },
+    {
+      "id": "snitch", "name": "The Snitch", "category": "police", "kind": "triggered", "trigger": "bigCrime", "tier": 1,
+      "where": "After a ★2+ crime: a witness walks to the precinct", "special": "snitch",
+      "weight": 1, "cooldown": 180, "expiry": 240, "danger": 1, "icon": "badge", "location": "sidewalk",
+      "description": "Someone saw everything and is heading for the precinct.",
+      "actors": [{ "key": "snitch", "archetype": "civilian", "behavior": "snitch", "focus": true }],
+      "crewEdge": ["muscle", "face"],
+      "failure": { "text": "The snitch made a statement.", "heat": 20, "wanted": 1 },
+      "approaches": [
+        { "id": "lean", "label": "Lean on them", "type": "minigame", "minigame": "intimidate", "level": 2,
+          "success": { "text": "They forgot what they saw.", "rep": 10, "cancel": true },
+          "fail": { "text": "They bolt for the precinct!", "bolt": true } },
+        { "id": "hush", "label": "Hush money", "type": "instant", "cost": 150,
+          "success": { "text": "Bought and paid for.", "cancel": true } }
+      ]
+    },
+    {
+      "id": "barroom_brawler", "name": "Barroom Brawler", "category": "recruit", "kind": "dynamic", "tier": 0,
+      "where": "Bar doors (Flats, Dockside, Market Row)",
+      "districts": { "flats": 3, "dockside": 3, "market_row": 2, "neon_mile": 1 },
+      "recruitRole": "muscle", "weight": 1.2, "cooldown": 120, "expiry": 150, "danger": 2, "icon": "star",
+      "location": "door", "doors": ["bar"],
+      "description": "A bruiser outside the bar looking for someone worth working for.",
+      "actors": [{ "key": "recruit", "archetype": "recruit", "behavior": "idle", "focus": true, "role": "muscle" }],
+      "payoutText": "Muscle recruit", "crewEdge": [],
+      "approaches": [
+        { "id": "duel", "label": "Square up", "type": "combat", "target": "focus", "duel": true, "requires": [{ "type": "onFoot" }],
+          "success": { "text": "\"Alright, boss.\"", "recruit": "muscle", "feeMult": 0, "rep": 10 },
+          "fail": { "text": "You hit the pavement. They're not impressed." } },
+        { "id": "round", "label": "Buy a round", "type": "check", "check": { "attr": "charm", "dc": 3 }, "cost": 60,
+          "success": { "text": "A few drinks later they're in — for the usual fee.", "recruit": "muscle", "feeMult": 1 },
+          "fail": { "text": "They drink your round and walk off.", "despawn": true } }
+      ]
+    },
+    {
+      "id": "street_racer", "name": "Street Racer", "category": "recruit", "kind": "dynamic", "tier": 0,
+      "where": "Roads; you must be driving",
+      "districts": { "neon_mile": 3, "flats": 2, "dockside": 2, "market_row": 2, "hillcrest": 1, "the_spire": 1 },
+      "requires": [{ "type": "inVehicle" }], "special": "racer",
+      "recruitRole": "wheelman", "weight": 1.5, "cooldown": 120, "expiry": 120, "danger": 2, "icon": "star", "location": "road",
+      "description": "A driver revving at the curb: \"Beat me to the line and I drive for you.\"",
+      "actors": [{ "key": "racer", "archetype": "recruit", "behavior": "racer", "role": "wheelman" }],
+      "vehicles": [{ "key": "racecar", "model": "brawler_gt", "state": "racer", "focus": true }],
+      "payoutText": "Wheelman recruit + $100–200", "crewEdge": [],
+      "approaches": [
+        { "id": "race", "label": "Race to the finish", "type": "race", "distance": [1300, 1900], "requires": [{ "type": "inVehicle" }],
+          "success": { "text": "You took the line first.", "recruit": "wheelman", "feeMult": 0, "cash": [100, 200], "rep": 15 },
+          "fail": { "text": "Smoked. They peel off laughing." } },
+        { "id": "offer", "label": "Make an offer", "type": "instant",
+          "success": { "text": "Talk money.", "recruit": "wheelman", "feeMult": 1.5 } }
+      ]
+    },
+    {
+      "id": "arcade_hacker", "name": "Arcade Hacker", "category": "recruit", "kind": "dynamic", "tier": 1,
+      "where": "Arcade and club doors (Neon Mile, Spire)",
+      "districts": { "neon_mile": 4, "the_spire": 2, "market_row": 1 },
+      "recruitRole": "hacker", "weight": 1.2, "cooldown": 120, "expiry": 150, "danger": 1, "icon": "star",
+      "location": "door", "doors": ["arcade", "club"],
+      "description": "Top of every high-score table and bored of honest work.",
+      "actors": [{ "key": "recruit", "archetype": "recruit", "behavior": "idle", "focus": true, "role": "hacker" }],
+      "payoutText": "Hacker recruit", "crewEdge": [],
+      "approaches": [
+        { "id": "challenge", "label": "Beat their high score", "type": "minigame", "minigame": "hack", "level": 2,
+          "success": { "text": "\"Okay, you're legit.\"", "recruit": "hacker", "feeMult": 0, "rep": 10 },
+          "fail": { "text": "Game over. They shrug." } },
+        { "id": "pay", "label": "Pay their rate", "type": "instant",
+          "success": { "text": "Talk money.", "recruit": "hacker", "feeMult": 1.2 } }
+      ]
+    },
+    {
+      "id": "rooftop_watcher", "name": "Rooftop Watcher", "category": "recruit", "kind": "dynamic", "tier": 0,
+      "where": "Sidewalks (Flats, Market Row, Dockside)",
+      "districts": { "flats": 3, "market_row": 2, "dockside": 2, "neon_mile": 1 },
+      "recruitRole": "lookout", "weight": 1.2, "cooldown": 120, "expiry": 150, "danger": 2, "icon": "star", "location": "sidewalk",
+      "description": "Knows every patrol route in the city and wants proof you can move.",
+      "actors": [{ "key": "recruit", "archetype": "recruit", "behavior": "idle", "focus": true, "role": "lookout" }],
+      "payoutText": "Lookout recruit", "crewEdge": [],
+      "approaches": [
+        { "id": "test", "label": "Lose a patrol", "type": "escape", "setWanted": 1, "duration": 90,
+          "success": { "text": "\"Smooth. I'm in.\"", "recruit": "lookout", "feeMult": 0, "rep": 10 },
+          "fail": { "text": "Too slow." } },
+        { "id": "hire", "label": "Hire them", "type": "instant",
+          "success": { "text": "Talk money.", "recruit": "lookout", "feeMult": 1 } }
+      ]
+    },
+    {
+      "id": "smooth_operator", "name": "Smooth Operator", "category": "recruit", "kind": "dynamic", "tier": 1,
+      "where": "Sidewalks and club doors",
+      "districts": { "neon_mile": 3, "the_spire": 2, "market_row": 2, "hillcrest": 1 },
+      "recruitRole": "face", "weight": 1.2, "cooldown": 120, "expiry": 150, "danger": 1, "icon": "star", "location": "sidewalk",
+      "description": "Working a crowd with a smile that could sell sand.",
+      "actors": [{ "key": "recruit", "archetype": "recruit", "behavior": "idle", "focus": true, "role": "face" }],
+      "payoutText": "Face recruit", "crewEdge": [],
+      "approaches": [
+        { "id": "hustle", "label": "Out-hustle them", "type": "check", "check": { "attr": "charm", "dc": 5 },
+          "success": { "text": "\"Takes one to know one.\"", "recruit": "face", "feeMult": 0, "rep": 10 },
+          "fail": { "text": "They hustled you out of $50.", "lose": 50 } },
+        { "id": "offer", "label": "Make an offer", "type": "instant",
+          "success": { "text": "Talk money.", "recruit": "face", "feeMult": 1.2 } }
+      ]
+    },
+    {
+      "id": "old_safecracker", "name": "Retired Safecracker", "category": "recruit", "kind": "dynamic", "tier": 2,
+      "where": "Diner and bar doors",
+      "districts": { "market_row": 3, "flats": 2, "neon_mile": 1, "dockside": 1 },
+      "recruitRole": "fingers", "weight": 1.2, "cooldown": 120, "expiry": 150, "danger": 1, "icon": "star",
+      "location": "door", "doors": ["diner", "bar"],
+      "description": "Retired, they say. Their hands say otherwise.",
+      "actors": [{ "key": "recruit", "archetype": "recruit", "behavior": "idle", "focus": true, "role": "fingers" }],
+      "payoutText": "Fingers recruit", "crewEdge": [],
+      "approaches": [
+        { "id": "touch", "label": "Show your touch", "type": "minigame", "minigame": "safecrack", "level": 2,
+          "success": { "text": "\"You'll do. I'll teach you the rest.\"", "recruit": "fingers", "feeMult": 0, "rep": 12 },
+          "fail": { "text": "\"Come back when your hands stop shaking.\"" } },
+        { "id": "retainer", "label": "Pay the retainer", "type": "instant",
+          "success": { "text": "Talk money.", "recruit": "fingers", "feeMult": 1.3 } }
+      ]
+    },
+    {
+      "id": "informant", "name": "Informant", "category": "service", "kind": "dynamic", "tier": 1,
+      "where": "Alleys and sidewalks", "anyDistrict": true,
+      "weight": 1.2, "cooldown": 120, "expiry": 150, "danger": 1, "icon": "eye", "location": "alley",
+      "description": "Knows a guy who knows a guy. Prices vary.",
+      "actors": [{ "key": "informant", "archetype": "contact", "behavior": "idle", "focus": true }],
+      "payoutText": "intel", "crewEdge": [],
+      "approaches": [
+        { "id": "truck", "label": "Truck schedule", "type": "instant", "cost": 300, "requires": [{ "type": "tier", "min": 2 }],
+          "success": { "text": "An armored truck is making a stop nearby — it's on your map.", "spawnEncounter": "armored_truck" } },
+        { "id": "blueprints", "label": "Bank blueprints", "type": "instant", "cost": 900, "requires": [{ "type": "tier", "min": 3 }, { "type": "noItem", "id": "intel_bank_blueprints" }],
+          "success": { "text": "Blueprints of the Calder Bank vault. The Spire awaits.", "item": "intel_bank_blueprints" } },
+        { "id": "hiring", "label": "Who's hiring?", "type": "instant", "cost": 80,
+          "success": { "text": "Word is someone's looking for work nearby.", "spawnEncounter": "recruit" } }
+      ]
+    },
+    {
+      "id": "street_doc", "name": "Street Doc", "category": "service", "kind": "dynamic", "tier": 0,
+      "where": "Alleys",
+      "districts": { "flats": 3, "dockside": 2, "market_row": 2, "neon_mile": 1 },
+      "weight": 1, "cooldown": 120, "expiry": 150, "danger": 1, "icon": "eye", "location": "alley",
+      "description": "A back-alley medic with a folding table and no questions.",
+      "actors": [{ "key": "doc", "archetype": "contact", "behavior": "idle", "focus": true }],
+      "payoutText": "healing", "crewEdge": [],
+      "approaches": [
+        { "id": "patch", "label": "Patch me up", "type": "instant", "cost": 60,
+          "success": { "text": "Stitched up and ready.", "heal": "player" } },
+        { "id": "crew", "label": "Treat the crew", "type": "instant", "cost": 150, "requires": [{ "type": "crewInjured" }],
+          "success": { "text": "Your injured crew are back on their feet.", "heal": "crew" } }
+      ]
+    },
+    {
+      "id": "chop_order", "name": "Chop Shop Order", "category": "vehicle", "kind": "dynamic", "tier": 0,
+      "where": "Sidewalks near shops", "anyDistrict": true, "special": "chop_order",
+      "weight": 1.2, "cooldown": 120, "expiry": 150, "danger": 1, "icon": "key", "location": "sidewalk",
+      "description": "A parts broker with a shopping list.",
+      "actors": [{ "key": "broker", "archetype": "contact", "behavior": "idle", "focus": true }],
+      "payoutText": "2× car value", "crewEdge": ["wheelman"],
+      "approaches": [
+        { "id": "order", "label": "Take the order", "type": "delivery", "destination": "chop_shop", "vehicleModel": "requested", "duration": 0,
+          "success": { "text": "Order filled — double payout.", "chopMult": 2, "rep": 10, "heat": 2 } }
+      ]
+    },
+    {
+      "id": "getaway_gig", "name": "Getaway Gig", "category": "vehicle", "kind": "dynamic", "tier": 1,
+      "where": "Roads; you must be driving", "anyDistrict": true,
+      "requires": [{ "type": "inVehicle" }],
+      "weight": 1.2, "cooldown": 150, "expiry": 120, "danger": 3, "icon": "key", "location": "sidewalk",
+      "description": "A crew needs a wheelman for a job going down right now.",
+      "actors": [{ "key": "contact", "archetype": "contact", "behavior": "wave", "focus": true }],
+      "crewEdge": ["wheelman"],
+      "approaches": [
+        { "id": "gig", "label": "Take the gig", "type": "stages", "requires": [{ "type": "inVehicle" }],
+          "stages": [
+            { "label": "Drive to the pickup", "type": "delivery", "destination": "pickup", "duration": 75 },
+            { "label": "Lose the cops", "type": "escape", "setWanted": 2 },
+            { "label": "Drop them off", "type": "delivery", "destination": "dropoff", "duration": 90 }
+          ],
+          "success": { "text": "They pay the wheelman.", "cash": [350, 700], "rep": 20, "heat": 8 },
+          "fail": { "text": "The gig fell apart." } }
+      ]
+    },
+    {
+      "id": "armored_truck", "name": "Armored Truck", "category": "heist", "kind": "triggered", "trigger": "tip", "tier": 2,
+      "where": "Banks and shopfronts (tip or rare)", "dynamicWeight": 0.3,
+      "districts": { "market_row": 3, "the_spire": 3, "neon_mile": 1 },
+      "weight": 1, "cooldown": 300, "expiry": 180, "danger": 4, "icon": "crown",
+      "location": "door", "doors": ["bank", "jewelry", "corner_store"],
+      "description": "A Vault Hauler making a cash pickup. Two armed guards.",
+      "actors": [{ "key": "guards", "archetype": "guard", "count": 2, "behavior": "guard", "weapon": "pistol", "offset": 34 }],
+      "vehicles": [{ "key": "truck", "model": "vault_hauler", "state": "prop", "focus": true }],
+      "crewEdge": ["muscle", "fingers", "face"],
+      "approaches": [
+        { "id": "hit", "label": "Hit it", "type": "stages",
+          "stages": [
+            { "label": "Drop the guards", "type": "combat", "target": "all" },
+            { "label": "Open the doors", "type": "minigame", "minigame": "safecrack", "level": 3, "breachable": true }
+          ],
+          "success": { "text": "Bags of cash in your arms.", "cash": [1200, 2600], "rep": 60, "heat": 20, "wanted": 3, "crime": "robbery" },
+          "fail": { "text": "The doors held. Time to go." } },
+        { "id": "inside", "label": "Inside man", "type": "check", "check": { "attr": "charm", "dc": 6 }, "cost": 500,
+          "success": { "text": "A guard 'forgets' to lock up.", "cash": [900, 1800], "rep": 40, "heat": 8 },
+          "fail": { "text": "The guard pockets your $500 and calls it in.", "wanted": 1, "heat": 4 } }
+      ]
+    },
+    {
+      "id": "bank_job", "name": "The Calder Bank Job", "category": "heist", "kind": "fixed", "tier": 3,
+      "where": "The Spire bank; needs Bank Blueprints", "doors": ["bank"], "mainBankOnly": true,
+      "danger": 5, "icon": "crown",
+      "description": "The vault under Calder Savings & Trust. The blueprints say it's doable.",
+      "crewEdge": ["hacker", "fingers", "wheelman"],
+      "approaches": [
+        { "id": "quiet", "label": "Quiet job", "type": "stages", "requires": [{ "type": "item", "id": "intel_bank_blueprints" }], "consumeOnStart": "intel_bank_blueprints",
+          "stages": [
+            { "label": "Kill the cameras", "type": "minigame", "minigame": "hack", "level": 3 },
+            { "label": "Crack the vault", "type": "minigame", "minigame": "safecrack", "level": 4 },
+            { "label": "Get away", "type": "escape", "setWanted": 4 }
+          ],
+          "success": { "text": "The Calder Bank Job is the talk of the town.", "cash": [4000, 8000], "rep": 200, "heat": 35 },
+          "fail": { "text": "The job went sideways." } },
+        { "id": "loud", "label": "Loud job", "type": "stages", "requires": [{ "type": "item", "id": "intel_bank_blueprints" }, { "type": "item", "id": "breaching_charge" }], "consumeOnStart": "intel_bank_blueprints",
+          "stages": [
+            { "label": "Take the lobby", "type": "combat", "target": "all", "spawn": [{ "key": "guards", "archetype": "guard", "count": 4, "behavior": "guard", "weapon": "pistol", "offset": 40 }] },
+            { "label": "Blow the vault", "type": "breach" },
+            { "label": "Get away", "type": "escape", "setWanted": 5 }
+          ],
+          "success": { "text": "Smoke, sirens and duffels of cash.", "cash": [3500, 7000], "rep": 180, "heat": 45 },
+          "fail": { "text": "The job went sideways." } }
+      ]
+    },
+    {
+      "id": "jewelry_job", "name": "Jewelry Store After Hours", "category": "heist", "kind": "fixed", "tier": 2,
+      "where": "Jewelry stores, 23:00–04:00", "doors": ["jewelry"], "hours": [23, 4],
+      "danger": 3, "icon": "crown",
+      "description": "Display cases full of glitter behind a steel shutter.",
+      "crewEdge": ["hacker", "fingers"],
+      "approaches": [
+        { "id": "quiet", "label": "Quiet entry", "type": "stages", "requires": [{ "type": "item", "id": "lockpick_set" }],
+          "stages": [
+            { "label": "Bypass the alarm", "type": "minigame", "minigame": "hack", "level": 2 },
+            { "label": "Pick the shutter", "type": "minigame", "minigame": "lockpick", "level": 3 }
+          ],
+          "success": { "text": "The cases are empty by morning.", "cash": [600, 1300], "rep": 50, "heat": 14 },
+          "fail": { "text": "Alarm! Get out!", "crime": "alarm", "wanted": 1, "heat": 6 } },
+        { "id": "smash", "label": "Smash & grab", "type": "instant",
+          "success": { "text": "Glass and alarms — grab and run!", "cash": [350, 800], "rep": 35, "heat": 18, "wanted": 2, "crime": "robbery" } }
+      ]
+    },
+    {
+      "id": "rob_store", "name": "Hold-Up", "category": "robbery", "kind": "fixed", "tier": 0,
+      "where": "Corner stores, liquor stores, diners", "doors": ["corner_store", "liquor", "diner"],
+      "danger": 2, "icon": "cash",
+      "description": "A clerk, a register and a back door.",
+      "crewEdge": ["muscle"],
+      "approaches": [
+        { "id": "holdup", "label": "Hold up the register", "type": "minigame", "minigame": "intimidate", "level": 1,
+          "success": { "text": "The clerk empties the till — and will call it in unless you silence them.", "cash": [70, 180], "rep": 10, "heat": 7, "crime": "robbery", "report": true },
+          "fail": { "text": "The clerk hits the silent alarm.", "heat": 4, "crime": "alarm", "wanted": 1 } },
+        { "id": "shoplift", "label": "Five-finger discount", "type": "check", "check": { "attr": "stealth", "dc": 3 },
+          "success": { "text": "Pocketed a few things.", "cash": [20, 60], "rep": 3, "heat": 2 },
+          "fail": { "text": "\"Hey! Put that back!\"", "heat": 2, "crime": "theft", "report": true } }
+      ]
+    },
+    {
+      "id": "extort_store", "name": "Protection Pitch", "category": "racket", "kind": "fixed", "tier": 0,
+      "where": "Small shops where no rival holds > 50 %", "doors": ["corner_store", "liquor", "diner", "shop"],
+      "requires": [{ "type": "noRacket" }, { "type": "ownerControlBelow", "value": 50 }],
+      "danger": 2, "icon": "cash",
+      "description": "Business is business. Everyone pays someone.",
+      "payoutText": "racket $40–80 / $30–60 per night", "crewEdge": ["muscle", "face"],
+      "approaches": [
+        { "id": "lean", "label": "Lean on them", "type": "minigame", "minigame": "intimidate", "level": 2,
+          "success": { "text": "New racket: they'll pay every night.", "racket": [40, 80], "rep": 15, "heat": 5 },
+          "fail": { "text": "\"Get out before I call the cops!\"", "heat": 3, "crime": "theft", "report": true } },
+        { "id": "insure", "label": "Sell them insurance", "type": "check", "check": { "attr": "charm", "dc": 4 },
+          "success": { "text": "A friendly arrangement. They'll pay every night.", "racket": [30, 60], "rep": 10, "heat": 1 },
+          "fail": { "text": "They're not buying it." } }
+      ]
+    },
+    {
+      "id": "boss_showdown", "name": "Boss Showdown", "category": "gang", "kind": "fixed", "tier": 0,
+      "where": "Rival HQ when its control ≤ 25 %", "doors": ["hq"],
+      "requires": [{ "type": "factionAlive" }, { "type": "ownerControlAtMost", "value": 25 }],
+      "danger": 5, "icon": "crown",
+      "description": "The boss is home, and so are the guards.",
+      "payoutText": "district + $500–1200", "crewEdge": ["muscle"],
+      "approaches": [
+        { "id": "storm", "label": "Storm the HQ", "type": "combat", "target": "boss",
+          "spawn": [
+            { "key": "boss", "archetype": "boss", "faction": "owner", "behavior": "guard", "offset": 30 },
+            { "key": "guards", "archetype": "gang", "faction": "owner", "count": 4, "behavior": "guard", "offset": 60 }
+          ],
+          "success": { "text": "The boss is down. This district is yours.", "cash": [500, 1200], "rep": 250, "heat": 15, "capture": true } },
+        { "id": "buyout", "label": "Buy them out", "type": "check", "check": { "attr": "charm", "dc": 6 }, "cost": 3000,
+          "success": { "text": "They take the money and leave town. The district is yours.", "rep": 150, "capture": true },
+          "fail": { "text": "They keep a cut of your money — and draw on you.", "refund": 2250, "hostile": true,
+            "escalate": { "target": "boss", "spawnFrom": "storm", "success": { "text": "The boss is down. This district is yours.", "cash": [500, 1200], "rep": 250, "heat": 15, "capture": true } } } }
+      ]
+    }
+  ],
+  "systemic": [
+    { "id": "pickpocket_any", "on": "civilian", "label": "Pickpocket", "type": "minigame", "minigame": "pickpocket", "level": 0, "levelByWealth": true,
+      "success": { "text": "A few bucks.", "cash": [5, 40], "rep": 1, "heat": 1, "crime": "pickpocket" },
+      "fail": { "text": "They caught your hand!", "heat": 2, "crime": "pickpocket", "report": true } },
+    { "id": "shakedown_any", "on": "civilian", "label": "Shake down", "type": "minigame", "minigame": "intimidate", "level": 1,
+      "success": { "text": "They empty their pockets.", "cash": [15, 60], "rep": 2, "heat": 3, "crime": "mugging" },
+      "fail": { "text": "They run screaming.", "heat": 2, "crime": "mugging", "report": true } },
+    { "id": "rummage", "on": "downed", "label": "Rummage", "type": "instant",
+      "success": { "text": "Loose change and a watch.", "cash": [5, 30], "heat": 1, "crime": "rummage" } },
+    { "id": "hotwire_parked", "on": "parked_car", "label": "Hotwire", "type": "minigame", "minigame": "hotwire", "level": 1, "levelFromVehicle": true, "key": "F",
+      "success": { "text": "Engine's running.", "vehicle": "target", "rep": 2, "heat": 3, "crime": "car_theft" },
+      "fail": { "text": "The alarm goes off!", "heat": 2, "crime": "alarm", "noise": 240 } },
+    { "id": "smash_window", "on": "parked_car", "label": "Smash the window", "type": "instant",
+      "success": { "text": "Glovebox loot.", "cash": [10, 60], "rep": 1, "heat": 2, "crime": "theft", "noise": 220 } },
+    { "id": "carjack", "on": "occupied_car", "label": "Carjack", "type": "instant", "key": "F",
+      "success": { "text": "Out of the car!", "vehicle": "target", "rep": 3, "heat": 5, "crime": "carjack" } },
+    { "id": "silence", "on": "witness", "label": "Silence them", "type": "check", "check": { "attr": "nerve", "dc": 2 },
+      "success": { "text": "They hang up the phone.", "cancelReport": true },
+      "fail": { "text": "They keep talking.", "heat": 1 } },
+    { "id": "hide", "on": "hiding_spot", "label": "Hide", "type": "instant",
+      "success": { "text": "You duck out of sight.", "hide": true } }
+  ]
+}

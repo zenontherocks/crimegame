@@ -1,0 +1,82 @@
+{
+  "minigames": [
+    {
+      "id": "lockpick", "name": "Pin Tumbler", "controls": "Space / E",
+      "goal": "Set each pin while the marker crosses the shear line; misses break picks.",
+      "role": "fingers", "attribute": "stealth", "item": "lockpick_set", "itemText": "Lockpick Set (+1 pick)",
+      "levels": [
+        { "pins": 2, "speed": 0.9, "zone": 0.3, "picks": 3, "time": 25 },
+        { "pins": 3, "speed": 1.05, "zone": 0.26, "picks": 3, "time": 25 },
+        { "pins": 3, "speed": 1.25, "zone": 0.22, "picks": 3, "time": 25 },
+        { "pins": 4, "speed": 1.45, "zone": 0.18, "picks": 2, "time": 25 },
+        { "pins": 5, "speed": 1.7, "zone": 0.15, "picks": 2, "time": 25 }
+      ],
+      "mods": { "roleZonePerBonus": 0.12, "roleExtraPicks": 1, "attrZonePerPoint": 0.02, "itemExtraPicks": 1 }
+    },
+    {
+      "id": "safecrack", "name": "Dial Work", "controls": "A/D or ←/→, Space",
+      "goal": "Turn the dial, feel for the click, lock in each number before time runs out.",
+      "role": "fingers", "attribute": "tech", "item": "stethoscope", "itemText": "Stethoscope (+1 tolerance)",
+      "levels": [
+        { "numbers": 2, "tolerance": 3, "time": 35 },
+        { "numbers": 2, "tolerance": 3, "time": 30 },
+        { "numbers": 3, "tolerance": 2, "time": 30 },
+        { "numbers": 3, "tolerance": 2, "time": 28 },
+        { "numbers": 3, "tolerance": 1, "time": 25 }
+      ],
+      "mods": { "roleTolerance": 1, "roleTimePerBonus": 5, "attrTimePerPoint": 1, "itemTolerance": 1 }
+    },
+    {
+      "id": "pickpocket", "name": "The Lift", "controls": "Space",
+      "goal": "Grab when the cursor is in the slack zone before the mark's suspicion fills.",
+      "role": "face", "attribute": "stealth", "item": null, "itemText": "—",
+      "levels": [
+        { "grabs": 1, "cursorSpeed": 0.9, "zone": 0.24, "suspicionRate": 0.1, "missPenalty": 0.25 },
+        { "grabs": 1, "cursorSpeed": 1.1, "zone": 0.2, "suspicionRate": 0.14, "missPenalty": 0.25 },
+        { "grabs": 2, "cursorSpeed": 1.3, "zone": 0.17, "suspicionRate": 0.17, "missPenalty": 0.3 },
+        { "grabs": 2, "cursorSpeed": 1.5, "zone": 0.14, "suspicionRate": 0.2, "missPenalty": 0.3 },
+        { "grabs": 3, "cursorSpeed": 1.7, "zone": 0.12, "suspicionRate": 0.24, "missPenalty": 0.35 }
+      ],
+      "mods": { "roleSuspicionPerBonus": 0.1, "attrSuspicionPerPoint": 0.05 }
+    },
+    {
+      "id": "hack", "name": "Packet Sync", "controls": "Arrow keys / WASD",
+      "goal": "Enter the packet sequence before the trace completes; mistakes cost time.",
+      "role": "hacker", "attribute": "tech", "item": "hacking_rig", "itemText": "Hacking Rig (required for ATM jobs)",
+      "levels": [
+        { "length": 4, "time": 8, "wrongPenalty": 1 },
+        { "length": 5, "time": 8, "wrongPenalty": 1 },
+        { "length": 6, "time": 9, "wrongPenalty": 1.2 },
+        { "length": 7, "time": 9, "wrongPenalty": 1.4 },
+        { "length": 8, "time": 10, "wrongPenalty": 1.6 }
+      ],
+      "mods": { "roleTimePerBonus": 0.15, "roleLengthMinus": 1, "attrTimePerPoint": 0.06 }
+    },
+    {
+      "id": "hotwire", "name": "Spark & Wire", "controls": "1–4 or arrows",
+      "goal": "Memorise the wire sequence as it sparks, then repeat it.",
+      "role": "wheelman", "attribute": "tech", "item": "slim_jim", "itemText": "Slim Jim (−1 wire)",
+      "levels": [
+        { "length": 3, "flash": 0.65, "inputTime": 6, "mistakes": 1 },
+        { "length": 4, "flash": 0.6, "inputTime": 7, "mistakes": 1 },
+        { "length": 4, "flash": 0.5, "inputTime": 7, "mistakes": 0 },
+        { "length": 5, "flash": 0.45, "inputTime": 8, "mistakes": 0 },
+        { "length": 6, "flash": 0.4, "inputTime": 8, "mistakes": 0 }
+      ],
+      "mods": { "roleLengthMinus": 1, "roleFlashPerBonus": 0.15, "attrFlashPerPoint": 0.05, "itemLengthMinus": 1, "minLength": 2 }
+    },
+    {
+      "id": "intimidate", "name": "Pressure", "controls": "Hold Space, release",
+      "goal": "Build pressure and release inside the breaking band; overshoot and they snap.",
+      "role": "muscle", "attribute": "nerve", "item": null, "itemText": "—",
+      "levels": [
+        { "band": 0.28, "rise": 0.45, "tries": 2 },
+        { "band": 0.24, "rise": 0.55, "tries": 2 },
+        { "band": 0.2, "rise": 0.65, "tries": 1 },
+        { "band": 0.16, "rise": 0.75, "tries": 1 },
+        { "band": 0.13, "rise": 0.85, "tries": 1 }
+      ],
+      "mods": { "roleBandPerBonus": 0.12, "attrBandPerPoint": 0.05, "bandCenter": [0.5, 0.82] }
+    }
+  ]
+}

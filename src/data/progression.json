@@ -1,0 +1,42 @@
+{
+  "tiers": [
+    { "tier": 0, "id": "nobody", "name": "Nobody", "rep": 0, "partySize": 1, "policeMult": 1.0, "rivalMult": 1.0, "unlocks": "Street crime, car theft, rackets, recruits (Muscle, Wheelman, Lookout)" },
+    { "tier": 1, "id": "hustler", "name": "Hustler", "rep": 150, "partySize": 1, "policeMult": 1.05, "rivalMult": 1.1, "unlocks": "Pistol, burglary, ATM jobs, card games, stash houses, Hacker and Face recruits" },
+    { "tier": 2, "id": "crook", "name": "Crook", "rep": 450, "partySize": 2, "policeMult": 1.12, "rivalMult": 1.25, "unlocks": "Shotgun, heavy vest, jewelry jobs, armored trucks, Fingers recruits" },
+    { "tier": 3, "id": "made", "name": "Made", "rep": 1000, "partySize": 3, "policeMult": 1.2, "rivalMult": 1.4, "unlocks": "SMG, breaching charges, bank blueprints and the bank job" },
+    { "tier": 4, "id": "boss", "name": "Boss", "rep": 2000, "partySize": 3, "policeMult": 1.3, "rivalMult": 1.6, "unlocks": "Top-tier rival crews; the city expects you" }
+  ],
+  "attributes": [
+    { "id": "brawn", "name": "Brawn", "effect": "+8 % melee damage and +5 max HP per point" },
+    { "id": "nerve", "name": "Nerve", "effect": "Intimidate band +5 % per point" },
+    { "id": "charm", "name": "Charm", "effect": "Charm checks; shop prices −2 % per point" },
+    { "id": "stealth", "name": "Stealth", "effect": "Seen from 4 % shorter range per point; pickpocket suspicion −5 % per point" },
+    { "id": "tech", "name": "Tech", "effect": "Hack time +6 % and hotwire flash time +5 % per point" }
+  ],
+  "startingAttributes": { "brawn": 2, "nerve": 2, "charm": 2, "stealth": 2, "tech": 1 },
+  "attributeMax": 10,
+  "attributePointsPerTier": 1,
+  "attributeEffects": { "brawnMelee": 0.08, "brawnHp": 5, "nerveBand": 0.05, "charmPrice": 0.02, "stealthSight": 0.04, "stealthSuspicion": 0.05, "techHack": 0.06, "techHotwire": 0.05 },
+  "player": { "baseHp": 100, "walk": 95, "sprint": 165, "stamina": 100, "staminaDrain": 22, "staminaRegen": 26, "radius": 7 },
+  "upgrades": [
+    { "id": "bunks_1", "name": "Extra Bunks", "effect": "Crew capacity 3 → 5", "cost": 800, "capacity": 5 },
+    { "id": "bunks_2", "name": "Bunk Room", "effect": "Crew capacity 5 → 8", "cost": 2000, "capacity": 8, "requires": "bunks_1" },
+    { "id": "med_bay", "name": "Med Bay", "effect": "Crew injuries heal twice as fast; clinic healing −50 %", "cost": 1200 },
+    { "id": "garage", "name": "Garage", "effect": "Store one car; it waits outside your safehouse each night", "cost": 1500 },
+    { "id": "lawyer", "name": "Lawyer on Retainer", "effect": "Heat decay ×1.5; jail −1 night; Pinched fee −50 %", "cost": 2500 }
+  ],
+  "crewCapacityBase": 3,
+  "night": { "startHour": 21, "endHour": 5, "lengthSeconds": 540, "dawnWarningMinutes": 30, "darkness": [[0, 0.42], [120, 0.62], [240, 0.66], [400, 0.55], [480, 0.34]] },
+  "economy": {
+    "startingCash": 250,
+    "startingItems": { "bandages": 2, "spray_can": 5 },
+    "respray": 250,
+    "askAround": 100,
+    "clinicHeal": 60,
+    "carConditionMin": 0.3,
+    "hotCarChopMult": 0.8
+  },
+  "check": { "base": 0.5, "perPoint": 0.12, "min": 0.05, "max": 0.95 },
+  "critPayoutMult": 1.25,
+  "safehouseRestHours": 1
+}

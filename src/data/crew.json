@@ -1,0 +1,99 @@
+{
+  "roles": [
+    {
+      "id": "muscle", "name": "Muscle", "color": "#e05a4f", "icon": "fist",
+      "attrs": { "brawn": 3, "nerve": 2 },
+      "passive": "+15 % party melee damage; +40 max HP for the Muscle",
+      "mods": { "partyMeleeMult": 1.15, "selfHpBonus": 40 },
+      "ability": { "id": "back_off", "name": "Back Off", "cooldown": 30, "radius": 90, "desc": "knock back and stagger hostiles within 90 units" },
+      "helps": { "minigames": ["intimidate"], "checks": ["brawn", "nerve"] },
+      "wage": 60, "signing": 250
+    },
+    {
+      "id": "wheelman", "name": "Wheelman", "color": "#f2a93b", "icon": "wheel",
+      "attrs": { "tech": 2, "nerve": 2 },
+      "passive": "+8 % top speed and −20 % damage to your car while they ride",
+      "mods": { "carSpeedMult": 1.08, "carDamageMult": 0.8 },
+      "ability": { "id": "getaway", "name": "Getaway", "cooldown": 150, "vehicle": "brawler_gt", "desc": "a Brawler GT pulls up on the nearest road; getting in drops 1★" },
+      "helps": { "minigames": ["hotwire"], "checks": [] },
+      "wage": 70, "signing": 300
+    },
+    {
+      "id": "hacker", "name": "Hacker", "color": "#3fd0ff", "icon": "chip",
+      "attrs": { "tech": 4 },
+      "passive": "ATM jobs without a rig; alarms shown on cards",
+      "mods": { "atmWithoutRig": true, "showAlarms": true },
+      "ability": { "id": "blackout", "name": "Blackout", "cooldown": 60, "duration": 15, "radius": 300, "desc": "15 s of darkness within 300 units — you count as unseen, witness sight halved" },
+      "helps": { "minigames": ["hack"], "checks": ["tech"] },
+      "wage": 80, "signing": 350
+    },
+    {
+      "id": "lookout", "name": "Lookout", "color": "#8be36a", "icon": "eye",
+      "attrs": { "stealth": 3, "nerve": 1 },
+      "passive": "Notice radius +40 %; police cones always visible; detects stings",
+      "mods": { "noticeMult": 1.4, "showCones": true, "detectStings": true },
+      "ability": { "id": "scan", "name": "Scan", "cooldown": 25, "duration": 10, "radius": 700, "desc": "ping opportunities, police and witnesses within 700 units for 10 s" },
+      "helps": { "minigames": [], "checks": ["stealth"] },
+      "wage": 50, "signing": 200
+    },
+    {
+      "id": "face", "name": "Face", "color": "#ff7ad9", "icon": "mask",
+      "attrs": { "charm": 4 },
+      "passive": "Bribes, fees and recruit costs −20 %",
+      "mods": { "costMult": 0.8 },
+      "ability": { "id": "smooth_talk", "name": "Smooth Talk", "cooldown": 45, "radius": 220, "clearWantedMax": 1, "desc": "cancel witness calls within 220 units; clears ★1" },
+      "helps": { "minigames": ["pickpocket"], "checks": ["charm"] },
+      "wage": 70, "signing": 300
+    },
+    {
+      "id": "fingers", "name": "Fingers", "color": "#c9a0ff", "icon": "key",
+      "attrs": { "stealth": 2, "tech": 2 },
+      "passive": "Burglary, safe and heist payouts +10 %",
+      "mods": { "payoutMult": 1.1, "payoutCategories": ["burglary", "heist"] },
+      "ability": { "id": "quick_hands", "name": "Quick Hands", "cooldown": 90, "desc": "the next lockpick, safecrack or hotwire succeeds instantly" },
+      "helps": { "minigames": ["lockpick", "safecrack"], "checks": [] },
+      "wage": 70, "signing": 320
+    }
+  ],
+  "traits": [
+    { "id": "hothead", "name": "Hothead", "effect": "+20 % melee damage; crimes with them in the party +15 % heat", "mods": { "meleeMult": 1.2, "partyHeatMult": 1.15 } },
+    { "id": "cool_head", "name": "Cool Head", "effect": "Crimes with them in the party −15 % heat", "mods": { "partyHeatMult": 0.85 } },
+    { "id": "greedy", "name": "Greedy", "effect": "Wage +30 %; loyalty −2 each night", "mods": { "wageMult": 1.3, "loyaltyPerNight": -2 } },
+    { "id": "loyal", "name": "Loyal", "effect": "Never walks out; loyalty losses halved", "mods": { "neverLeaves": true, "loyaltyLossMult": 0.5 } },
+    { "id": "lightfoot", "name": "Lightfoot", "effect": "+12 % move speed; +1 Stealth on checks", "mods": { "speedMult": 1.12, "checkBonus": { "stealth": 1 } } },
+    { "id": "gearhead", "name": "Gearhead", "effect": "+10 % handling for your car while they ride; one fewer hotwire spark", "mods": { "handlingMult": 1.1, "hotwireMinus": 1 } },
+    { "id": "night_owl", "name": "Night Owl", "effect": "+1 on all checks after 01:00", "mods": { "lateCheckBonus": 1 } },
+    { "id": "loose_lips", "name": "Loose Lips", "effect": "10 % chance each dawn: +10 heat in a random district", "mods": { "leakChance": 0.1, "leakHeat": 10 } },
+    { "id": "tough", "name": "Tough", "effect": "+30 max HP; injuries heal one night sooner", "mods": { "hpBonus": 30, "injuryMinus": 1 } },
+    { "id": "ex_cop", "name": "Ex-Cop", "effect": "Escape meters fill 15 % faster while they are in the party", "mods": { "escapeMult": 1.15 } }
+  ],
+  "levels": [
+    { "level": 1, "xp": 0, "bonus": 1 },
+    { "level": 2, "xp": 100, "bonus": 1 },
+    { "level": 3, "xp": 250, "bonus": 2 },
+    { "level": 4, "xp": 500, "bonus": 2 },
+    { "level": 5, "xp": 900, "bonus": 3 }
+  ],
+  "perLevel": { "hp": 8, "wagePct": 0.15 },
+  "baseHp": 70,
+  "attributeBase": 2,
+  "loyalty": { "start": 60, "paid": 3, "bigScore": 5, "bigScoreThreshold": 1000, "unpaid": -25, "jailed": -10, "injured": -5, "leaveBelow": 15, "rest": 3 },
+  "status": { "injuredNights": 2, "jailNights": 2, "bailPerNight": 200 },
+  "assignments": [
+    { "id": "rest", "name": "Rest", "desc": "Loyalty +3; injuries heal an extra night" },
+    { "id": "hustle", "name": "Hustle", "desc": "$30–90 × safehouse district wealth; 10 % chance of +5 heat", "income": [30, 90], "heatChance": 0.1, "heat": 5 },
+    { "id": "guard", "name": "Guard rackets", "desc": "Each guard protects 3 rackets from rival hits", "covers": 3 },
+    { "id": "train", "name": "Train", "desc": "+40 XP", "xp": 40 }
+  ],
+  "names": {
+    "first": ["Ada", "Bram", "Cass", "Dario", "Edie", "Felix", "Gia", "Hank", "Iris", "Jules", "Kofi", "Lena", "Milo", "Nadia", "Otis", "Pia", "Quinn", "Rosa", "Sol", "Tess", "Umar", "Vera", "Wes", "Xena", "Yuri", "Zora", "Abe", "Bea", "Cyrus", "Dot", "Emeka", "Fran", "Gus", "Hana", "Ivo", "Juno", "Kit", "Luz", "Mack", "Nell"],
+    "last": ["Ashby", "Brannigan", "Castell", "Duarte", "Eklund", "Farrow", "Gallo", "Hollis", "Ibarra", "Jansen", "Kowal", "Lindqvist", "Mbeki", "Navarro", "Okonjo", "Petrakis", "Quill", "Rourke", "Sato", "Tamsin", "Ulrich", "Varga", "Whitlock", "Xiong", "Yancey", "Zeller", "Abara", "Boyle", "Corrigan", "Delacroix"],
+    "nick": ["Brick", "Ghost", "Sparks", "Two-Tone", "Dime", "Ratchet", "Sugar", "Lucky", "Smoke", "Needles", "Ace", "Static", "Wrench", "Tiny", "Velvet", "Hammer", "Mouse", "Pockets", "Slick", "Rook", "Moth", "Patch", "Gravel", "Tinsel", "Doc", "Spook", "Jinx", "Clutch", "Rivet", "Bishop"]
+  },
+  "appearance": {
+    "hats": ["none", "cap", "beanie", "fedora", "bandana"],
+    "jackets": ["#c0392b", "#d35400", "#f1c40f", "#27ae60", "#16a085", "#2980b9", "#8e44ad", "#e84393", "#ecf0f1", "#2d3436", "#6d4c41", "#00b894"],
+    "skins": ["#f1c9a5", "#e0ac7d", "#c68c5f", "#a26a42", "#7c4a2d", "#5a3825"]
+  },
+  "gangColors": ["#ff4fa3", "#f2c94c", "#3fd0ff", "#8be36a", "#ff6b3d", "#b9a3ff"]
+}

@@ -1,0 +1,189 @@
+{
+  "factions": [
+    {
+      "id": "rust_saints",
+      "name": "The Rust Saints",
+      "short": "Rust Saints",
+      "district": "dockside",
+      "color": "#e8742a",
+      "startControl": 70,
+      "tribute": 220,
+      "boss": {
+        "name": "Margo \"Saint Mags\" Dunleavy",
+        "hp": 260,
+        "weapon": "crowbar",
+        "guards": 4
+      },
+      "perk": {
+        "id": "chop_bonus",
+        "desc": "+20 % chop shop payouts",
+        "chopMult": 1.2
+      },
+      "memberWeapons": [
+        [
+          "fists",
+          "bat"
+        ],
+        [
+          "bat",
+          "crowbar"
+        ],
+        [
+          "bat",
+          "crowbar",
+          "pistol"
+        ],
+        [
+          "crowbar",
+          "pistol"
+        ],
+        [
+          "pistol",
+          "shotgun"
+        ]
+      ],
+      "blurb": "Dockworkers turned smugglers. Loud, loyal and handy with a crowbar."
+    },
+    {
+      "id": "copper_dogs",
+      "name": "The Copper Dogs",
+      "short": "Copper Dogs",
+      "district": "market_row",
+      "color": "#2fc3a8",
+      "startControl": 65,
+      "tribute": 200,
+      "boss": {
+        "name": "Rook Halloran",
+        "hp": 240,
+        "weapon": "bat",
+        "guards": 4
+      },
+      "perk": {
+        "id": "racket_bonus",
+        "desc": "+25 % racket income",
+        "racketMult": 1.25
+      },
+      "memberWeapons": [
+        [
+          "fists",
+          "brass_knuckles"
+        ],
+        [
+          "brass_knuckles",
+          "bat"
+        ],
+        [
+          "bat",
+          "pistol"
+        ],
+        [
+          "bat",
+          "pistol"
+        ],
+        [
+          "pistol",
+          "smg"
+        ]
+      ],
+      "blurb": "Protection men who run Market Row like a tax office with fists."
+    },
+    {
+      "id": "velvet_hand",
+      "name": "The Velvet Hand",
+      "short": "Velvet Hand",
+      "district": "neon_mile",
+      "color": "#b45cff",
+      "startControl": 75,
+      "tribute": 260,
+      "boss": {
+        "name": "Lucien Vale",
+        "hp": 220,
+        "weapon": "pistol",
+        "guards": 4
+      },
+      "perk": {
+        "id": "silver_tongue",
+        "desc": "Bribes and recruit fees −20 %",
+        "costMult": 0.8
+      },
+      "memberWeapons": [
+        [
+          "fists",
+          "brass_knuckles"
+        ],
+        [
+          "brass_knuckles",
+          "pistol"
+        ],
+        [
+          "pistol"
+        ],
+        [
+          "pistol",
+          "smg"
+        ],
+        [
+          "smg"
+        ]
+      ],
+      "blurb": "Club owners and card sharks. Smiles on the door, pistols in the back room."
+    },
+    {
+      "id": "ivory_ledger",
+      "name": "The Ivory Ledger",
+      "short": "Ivory Ledger",
+      "district": "the_spire",
+      "color": "#e9e2c6",
+      "startControl": 85,
+      "tribute": 350,
+      "boss": {
+        "name": "Celia \"The Accountant\" Marsh",
+        "hp": 300,
+        "weapon": "smg",
+        "guards": 4
+      },
+      "perk": {
+        "id": "clean_books",
+        "desc": "All district heat decays +5 per dawn",
+        "heatDecayBonus": 5
+      },
+      "memberWeapons": [
+        [
+          "brass_knuckles",
+          "bat"
+        ],
+        [
+          "bat",
+          "pistol"
+        ],
+        [
+          "pistol"
+        ],
+        [
+          "pistol",
+          "smg"
+        ],
+        [
+          "smg",
+          "shotgun"
+        ]
+      ],
+      "blurb": "White-collar syndicate with private security and friends in the precinct."
+    }
+  ],
+  "rules": {
+    "memberDowned": -1,
+    "memberDownedNightCap": -10,
+    "regenPerNight": 3,
+    "showdownAt": 25,
+    "kingpinPoliceMult": 1.2,
+    "aggression": {
+      "memberDowned": 5,
+      "decayPerNight": 15,
+      "ambushAt": 40,
+      "hostileAt": 60,
+      "racketHitAt": 40,
+      "racketHitChance": 0.25
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "weapons": [
+    { "id": "fists", "name": "Fists", "type": "melee", "damage": 10, "cooldown": 0.4, "range": 20, "arc": 100, "knockback": 60, "price": 0, "tier": 0, "default": true },
+    { "id": "brass_knuckles", "name": "Brass Knuckles", "type": "melee", "damage": 14, "cooldown": 0.36, "range": 20, "arc": 100, "knockback": 70, "price": 120, "tier": 0 },
+    { "id": "bat", "name": "Baseball Bat", "type": "melee", "damage": 20, "cooldown": 0.55, "range": 26, "arc": 120, "knockback": 140, "price": 180, "tier": 0 },
+    { "id": "crowbar", "name": "Crowbar", "type": "melee", "damage": 16, "cooldown": 0.5, "range": 24, "arc": 110, "knockback": 90, "price": 150, "tier": 0, "breakInBonus": 2 },
+    { "id": "pistol", "name": "Snub Pistol", "type": "ranged", "damage": 24, "pellets": 1, "cooldown": 0.33, "magazine": 6, "reload": 1.2, "range": 420, "spread": 3, "projectileSpeed": 900, "ammo": "ammo_pistol", "startAmmo": 18, "price": 650, "tier": 1 },
+    { "id": "shotgun", "name": "Street Sweeper", "type": "ranged", "damage": 9, "pellets": 6, "cooldown": 0.85, "magazine": 5, "reload": 1.8, "range": 220, "spread": 18, "projectileSpeed": 800, "ammo": "ammo_shotgun", "startAmmo": 10, "price": 1600, "tier": 2 },
+    { "id": "smg", "name": "Typewriter SMG", "type": "ranged", "damage": 11, "pellets": 1, "cooldown": 0.09, "magazine": 30, "reload": 1.6, "range": 360, "spread": 7, "projectileSpeed": 950, "ammo": "ammo_smg", "startAmmo": 60, "price": 2600, "tier": 3 }
+  ],
+  "items": [
+    { "id": "ammo_pistol", "name": "Pistol Rounds", "category": "ammo", "effect": "+18 Snub Pistol rounds", "weapon": "pistol", "amount": 18, "price": 60, "tier": 1 },
+    { "id": "ammo_shotgun", "name": "Shells", "category": "ammo", "effect": "+10 Street Sweeper shells", "weapon": "shotgun", "amount": 10, "price": 90, "tier": 2 },
+    { "id": "ammo_smg", "name": "SMG Mags", "category": "ammo", "effect": "+60 Typewriter rounds", "weapon": "smg", "amount": 60, "price": 120, "tier": 3 },
+    { "id": "vest_light", "name": "Padded Vest", "category": "armor", "effect": "Armor 35", "armor": 35, "price": 300, "tier": 0 },
+    { "id": "vest_heavy", "name": "Plated Vest", "category": "armor", "effect": "Armor 70", "armor": 70, "price": 900, "tier": 2 },
+    { "id": "lockpick_set", "name": "Lockpick Set", "category": "tool", "effect": "Required to pick locks; +1 pick", "price": 200, "tier": 0 },
+    { "id": "slim_jim", "name": "Slim Jim", "category": "tool", "effect": "Hotwire: one fewer wire", "price": 180, "tier": 0 },
+    { "id": "spray_can", "name": "Spray Can", "category": "tool", "effect": "Paint over rival tags (5 uses)", "uses": 5, "price": 25, "tier": 0 },
+    { "id": "hacking_rig", "name": "Hacking Rig", "category": "tool", "effect": "Required for ATM jobs without a Hacker; +1 Tech", "tech": 1, "price": 700, "tier": 1 },
+    { "id": "stethoscope", "name": "Stethoscope", "category": "tool", "effect": "Safecrack tolerance +1", "price": 350, "tier": 1 },
+    { "id": "police_scanner", "name": "Police Scanner", "category": "tool", "effect": "Police always on the minimap", "price": 900, "tier": 1 },
+    { "id": "breaching_charge", "name": "Breaching Charge", "category": "tool", "effect": "Opens armored doors and vaults instantly (loud, single use)", "consumable": true, "price": 500, "tier": 3 },
+    { "id": "bandages", "name": "Bandages", "category": "consumable", "effect": "Heal 30 (T)", "heal": 30, "consumable": true, "price": 40, "tier": 0 },
+    { "id": "medkit", "name": "Medkit", "category": "consumable", "effect": "Heal 75 (T)", "heal": 75, "consumable": true, "price": 120, "tier": 0 },
+    { "id": "disguise_kit", "name": "Disguise Kit", "category": "consumable", "effect": "−2★ if no officer can see you (G)", "wantedReduce": 2, "consumable": true, "price": 200, "tier": 1 },
+    { "id": "outfit_street", "name": "Street Clothes", "category": "outfit", "effect": "No modifier", "price": 0, "tier": 0, "colors": ["#3b4252", "#8a8f99"] },
+    { "id": "outfit_hoodie", "name": "Hoodie", "category": "outfit", "effect": "Witness calls take 30 % longer", "witnessCallMult": 1.3, "price": 120, "tier": 0, "colors": ["#2d2f36", "#56606e"] },
+    { "id": "outfit_tracksuit", "name": "Tracksuit", "category": "outfit", "effect": "Sprint +8 %, stamina regen +20 %", "sprintMult": 1.08, "staminaRegenMult": 1.2, "price": 150, "tier": 0, "colors": ["#1f4e8c", "#e8e8e8"] },
+    { "id": "outfit_suit", "name": "Sharp Suit", "category": "outfit", "effect": "+1 Charm", "charm": 1, "price": 400, "tier": 1, "colors": ["#1b1e24", "#d8d2c4"] },
+    { "id": "outfit_leather", "name": "Leather Jacket", "category": "outfit", "effect": "Damage taken −10 %", "damageTakenMult": 0.9, "price": 350, "tier": 1, "colors": ["#3a2418", "#6b4a32"] },
+    { "id": "intel_bank_blueprints", "name": "Bank Blueprints", "category": "intel", "effect": "Unlocks the Calder Bank Job", "price": 0, "tier": 3, "source": "Informant" }
+  ],
+  "shops": [
+    { "id": "armory", "name": "Under the Counter", "label": "Armory", "stock": ["brass_knuckles", "bat", "pistol", "shotgun", "smg", "ammo_pistol", "ammo_shotgun", "ammo_smg", "vest_light", "vest_heavy", "breaching_charge"], "services": [] },
+    { "id": "hardware", "name": "Hock & Hardware", "label": "Hardware", "stock": ["crowbar", "lockpick_set", "slim_jim", "spray_can", "hacking_rig", "stethoscope", "police_scanner"], "services": [] },
+    { "id": "clinic", "name": "All-Night Clinic", "label": "Clinic", "stock": ["bandages", "medkit"], "services": [{ "id": "heal", "name": "Full treatment", "price": 60 }] },
+    { "id": "outfitter", "name": "Threads", "label": "Outfitter", "stock": ["outfit_hoodie", "outfit_tracksuit", "outfit_suit", "outfit_leather", "disguise_kit"], "services": [] },
+    { "id": "chop_shop", "name": "Chop Shop", "label": "Chop Shop", "stock": [], "services": [{ "id": "chop", "name": "Sell the car", "price": 0 }] },
+    { "id": "paint_shop", "name": "Quick Coat Paint & Body", "label": "Paint Shop", "stock": [], "services": [{ "id": "respray", "name": "Respray", "price": 250 }] },
+    { "id": "bar", "name": "Bar", "label": "Bar", "stock": [], "services": [{ "id": "ask_around", "name": "Ask around for talent", "price": 100 }] }
+  ]
+}
