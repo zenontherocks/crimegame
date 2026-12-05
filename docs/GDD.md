@@ -73,7 +73,7 @@ Vercel.
 | Player fantasy | Street hustler → crew boss → Kingpin of Port Calder |
 | Core verbs | Walk, drive, steal, fight, flee, hide, talk, intimidate, recruit, manage |
 | Win state | Capture all four rival districts → "Crowned" ending, then endless Kingpin play |
-| Distribution | Static web app at a public URL; ~0.3 MB gzipped first load; no install |
+| Distribution | Static web app at a public URL; about 132 KB gzipped first load (measured by `npm run smoke`); no install |
 
 ## A.2 Stack recommendation
 
@@ -95,22 +95,25 @@ and Canvas 2D gives crisp vector rendering at any zoom and device pixel ratio.
 
 ```
 index.html ─ main.tsx
-  ├─ ui/ (Preact)            App, HUD (10 Hz), context panel, screens, minigame modal
-  ├─ game.ts                 Game: owns Career (persistent) + Night (session) state, runs systems
-  ├─ core/                   rng (seeded streams), math, input (event.code), camera, spatial hash, audio, events
-  ├─ world/                  citygen (tiles, roads, sidewalks, buildings, POIs), collision, line of sight, nav
-  ├─ entities/               Character, Vehicle, Projectile, Pickup, Prop
-  ├─ ai/                     pedestrians, police, gangs, crew, traffic, pursuit, racers
-  ├─ systems/                combat, witnesses & heat, encounters (director + runtime), resolution, crew,
-  │                          turf, economy, night cycle, save/load
+  ├─ ui/ (Preact)            App, HUD (15 Hz), opportunity card, screens, minigame modal, observable store
+  ├─ game/                   Game: owns the Career (persistent) and the night's state, the loop, a spatial grid
+  │                          and an event bus; career, saves, player control, car physics
+  ├─ core/                   rng (seeded streams), math, input (KeyboardEvent.code), camera
+  ├─ world/                  citygen (tiles, roads, sidewalks, buildings, POIs, props), collision, line of sight, nav
+  ├─ entities/               Character, Vehicle (shots live in Game, props in the city)
+  ├─ ai/                     pedestrians, traffic and shared driving (cruisers, racers), police, gangs, crew
+  ├─ systems/                combat and reactions, witnesses & heat, the encounter director, the approach runner,
+  │                          interaction cards, rules, crew abilities, economy & turf, safehouse, night & report
   ├─ minigames/              6 minigames: pure logic + canvas draw
-  ├─ render/                 city, characters, vehicles, lighting, FX, minimap
-  └─ data/                   *.json tables + typed loaders + validation
+  ├─ render/                 city, sprites, lighting, FX, icons, minimap
+  ├─ audio/                  WebAudio synthesis
+  └─ data/                   *.json tables + types + loader + validation (at boot and in tests)
 ```
 
 - **Loop:** `requestAnimationFrame`, variable timestep clamped to 50 ms; car physics runs two substeps per frame.
-  AI perception updates at 5–10 Hz, staggered across entities.
-- **Simulation bubble:** pedestrians and traffic exist only within ~1.5 screens of the player and are recycled;
+  AI thinks every frame; sight checks only look at characters the spatial grid returns near the target.
+- **Simulation bubble:** pedestrians and traffic exist only within about 1,200–1,350 units of the player (or on
+  screen) and are recycled;
   parked cars, gang hangouts and encounters are anchored to the map and spawn when the player approaches.
 - **Data-driven:** encounters, crimes, items, roles, traits, vehicles and heat rules are JSON. Code implements a
   small set of *resolution types* (minigame, check, combat, instant, channel, chase, delivery, race, escape,
@@ -118,7 +121,8 @@ index.html ─ main.tsx
 - **Determinism:** a seeded PRNG (sfc32) with named sub-streams: the city uses `seed`, each night uses
   `(seed, night)`, and the encounter director uses `(seed, night, tick)`. Same seed and context → same city and
   same encounter picks (tested).
-- **UI bridge:** a tiny observable store. The HUD reads a snapshot at 10 Hz; modal screens pause the simulation.
+- **UI bridge:** a tiny observable store. The HUD re-reads the game state 15 times a second; modal screens pause the
+  simulation.
 
 ## A.4 Performance budget
 
@@ -141,8 +145,9 @@ corrupt saves are detected and reported instead of crashing. Export/import as a 
   `dist/`), `npm run preview`, `npm run smoke` (Playwright run against the production build).
 - Vite uses a relative base (`./`), so the same `dist/` works at a domain root or a sub-path such as
   `https://<user>.github.io/crimegame/`.
-- **Primary host: GitHub Pages.** `.github/workflows/deploy.yml` runs type-check, tests and build on every push; on
-  the default branch it uploads `dist/` and deploys with `actions/deploy-pages`.
+- **Primary host: GitHub Pages.** `.github/workflows/deploy.yml` runs type-check, tests, build and the smoke test on
+  every push and pull request; on the default branch it then uploads `dist/`, deploys it with
+  `actions/deploy-pages` and checks that the live page and its assets load.
 - **Alternatives:** Netlify, Cloudflare Pages and Vercel need only "build command `npm run build`, output
   directory `dist`" (see `docs/DEPLOY.md`).
 
@@ -735,8 +740,8 @@ migrations.
   the checkpoint flags a wanted player; a whole night runs from 21:00 to the report; a sustained 5★ chase stays
   inside the entity budgets (A.4).
 - **Smoke (Playwright, headless Chromium, production build):** boot, start a new game, walk, open a card, play a
-  minigame, enter and drive a car, raise and lose a wanted level, save, reload, continue; no console errors;
-  screenshots.
+  minigame, enter and drive a car, raise and lose a wanted level, save, reload, continue; no console errors, failed
+  requests or requests to other origins; screenshots. CI runs it before every deploy.
 - **Manual:** `docs/PLAYTEST.md` checklist; balance notes in `docs/BALANCE.md`.
 
 ## B.22 Risks and mitigations

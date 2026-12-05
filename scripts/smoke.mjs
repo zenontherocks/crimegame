@@ -67,6 +67,9 @@ page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
 page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`));
 page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+// the game ships everything it needs: any request to another origin is a regression (fonts, CDNs, analytics)
+const origin = new URL(url).origin;
+page.on('request', (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin) problems.push(`request to another origin: ${r.url()}`); });
 
 const state = (fn, arg) => page.evaluate(fn, arg);
 const wait = (ms) => page.waitForTimeout(ms);
@@ -132,8 +135,11 @@ await step('read a parked car’s card and hotwire it', async () => {
   for (let i = 0; i < 12 && !card; i++) {
     const car = await state((i) => {
       const { g, walkable } = __gc, p = g.player;
-      const cars = g.vehicles.filter((v) => v.owner === 'civ' && !v.driver && !v.wrecked && !v.enc && v.locked && v.state !== 'prop' && v.brain !== 'block')
-        .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+      const all = g.vehicles.filter((v) => v.owner === 'civ' && !v.driver && !v.wrecked && !v.enc && v.locked && v.state !== 'prop' && v.brain !== 'block');
+      // a hotwired car is hot: pick one well away from police so a passing cruiser does not turn the drive into a chase
+      const police = [...g.chars.filter((c) => c.kind === 'police' && !c.despawn), ...g.vehicles.filter((v) => v.owner === 'police')];
+      const quiet = all.filter((v) => police.every((c) => Math.hypot(c.x - v.x, c.y - v.y) > 900));
+      const cars = (quiet.length ? quiet : all).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
       const v = cars[i];
       if (!v) return null;
       for (const side of [1, -1]) {
@@ -178,10 +184,17 @@ await step('drive', async () => {
   }
   await shot('05-driving');
   if (best <= 40) throw new Error(`the car only moved ${Math.round(best)} units`);
-  // brake hard (handbrake + brake) rather than coast into someone
-  await page.keyboard.down('Space'); await page.keyboard.down('KeyS');
-  try { await until('the car to stop', () => (__gc.g.player.vehicle?.speed ?? 0) < 25, undefined, 5_000); }
-  finally { await page.keyboard.up('KeyS'); await page.keyboard.up('Space'); }
+  // brake against the direction of travel, checking every frame: held past a stop, the brake key reverses the car
+  // (and the handbrake would leave it sliding), so let go as soon as it is nearly stopped
+  const dir = Math.sign(await state(() => __gc.g.player.vehicle?.forwardSpeed ?? 0));
+  if (dir !== 0) {
+    const key = dir > 0 ? 'KeyS' : 'KeyW';
+    await page.keyboard.down(key);
+    try { await page.waitForFunction((d) => d * (__gc.g.player.vehicle?.forwardSpeed ?? 0) < 10, dir, { polling: 'raf', timeout: 5_000 }); }
+    catch { throw new Error('timed out braking'); }
+    finally { await page.keyboard.up(key); }
+  }
+  await until('the car to stand still', () => (__gc.g.player.vehicle?.speed ?? 0) < 25, undefined, 5_000);
   await page.keyboard.press('KeyF');
   await until('the player on foot', () => !__gc.g.player.vehicle);
   return `${Math.round(best)} units, top speed ${Math.round(top)}`;
@@ -294,6 +307,6 @@ if (problems.length) {
   failed = true;
   console.log(`✗ ${problems.length} console/network problem(s):`);
   for (const p of [...new Set(problems)].slice(0, 20)) console.log(`  ${p}`);
-} else console.log('✓ no console errors, page errors or failed requests');
+} else console.log('✓ no console errors, page errors, failed requests or requests to other origins');
 console.log(`Screenshots: ${relative(ROOT, OUT)}/`);
 process.exit(failed ? 1 : 0);

@@ -1,7 +1,7 @@
 // App shell (GDD B.17): screens and modals, the hooks the simulation calls into the UI, global keys (Esc/P, M,
 // Tab), audio each frame (listener, engine, siren, music) and settings.
 import { render } from 'preact';
-import { DATA } from '../data';
+import { DATA, validateData } from '../data';
 import { Game } from '../game/game';
 import type { Character } from '../entities/character';
 import { newCareer, type Career, type Settings } from '../game/career';
@@ -230,6 +230,9 @@ function App() {
 // ------------------------------------------------------------------ boot
 
 export function startApp(canvas: HTMLCanvasElement, root: HTMLElement) {
+  // the tables are also checked in the tests; a broken cross-reference shows up in the console (and fails the smoke test)
+  const dataProblems = validateData();
+  if (dataProblems.length) console.error(`Gutter Crown data problems:\n${dataProblems.join('\n')}`);
   const g = new Game(canvas);
   installSystems(g);
   const a = new AudioEngine();

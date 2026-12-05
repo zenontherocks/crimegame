@@ -1,0 +1,90 @@
+# Every push and pull request: type-check, tests, production build, and the smoke test in headless Chromium.
+# Pushes to the default branch then publish dist/ to GitHub Pages. See docs/DEPLOY.md.
+name: Test and deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Type-check, test, build, smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Tests (data, rules, simulation, GDD consistency)
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Chromium for the smoke test
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test (the built dist/ in headless Chromium)
+        run: npm run smoke
+
+      - name: Keep the smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-output
+          path: smoke-output/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload the site for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Check the live site serves the page and its assets
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "$URL" -o index.html
+          grep -q '<title>Gutter Crown</title>' index.html
+          assets=$(grep -oE '\./(assets/[^"]+|favicon\.svg)' index.html | sort -u)
+          test -n "$assets"
+          for a in $assets; do
+            curl -fsS --retry 5 --retry-delay 10 --retry-all-errors -o /dev/null "$URL${a#./}"
+            echo "ok: $URL${a#./}"
+          done
