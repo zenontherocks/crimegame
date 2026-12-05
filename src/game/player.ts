@@ -108,7 +108,8 @@ export function updatePlayer(g: Game, dt: number) {
   }
   if (moving && p.attackT <= 0) p.facing = Math.atan2(my, mx);
   // weapons
-  if (inp.isDown('attack') && p.stun <= 0) {
+  // held to keep swinging or firing; wasPressed also catches a tap that began and ended between two frames
+  if ((inp.isDown('attack') || inp.wasPressed('attack')) && p.stun <= 0) {
     const w = weaponStats(p);
     if (tryAttack(g, p) && w.kind === 'ranged') {
       panic(g, p.x, p.y, 420, 6);

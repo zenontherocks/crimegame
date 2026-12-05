@@ -31,6 +31,7 @@ Tip: open the game with `?debug` to read the game state in the console as `windo
 - [ ] Walk (WASD and arrows), sprint (Shift, stamina drains and refills), attack (Space), weapon switch (Q),
       reload (R), heal (T), disguise (G), map (M), crew and stash (Tab), pause (Esc and P).
 - [ ] E and 1 both trigger a card's main approach; 2, 3 and 4 trigger the others.
+- [ ] A quick tap of Space always swings, also on a slow machine; holding it keeps swinging (or firing).
 - [ ] AZERTY or QWERTZ layout: movement keys sit in the same physical place.
 - [ ] Camera: smooth follow, looks ahead on foot and eases out with speed in a car; screen shake can be turned off.
 - [ ] Menus work from the keyboard alone (arrows or Tab, Enter, Esc).

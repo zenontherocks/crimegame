@@ -24,3 +24,31 @@ describe('getting in and out of cars (GDD B.3, B.6)', () => {
     }
   });
 });
+
+describe('attacking on foot (GDD B.9)', () => {
+  it('a tap of Space that starts and ends between two frames still swings (slow frames, quick taps)', () => {
+    const g = headlessGame();
+    g.paused = false;
+    run(g, 0.5);
+    const p = g.player;
+    expect(p.vehicle).toBeNull();
+    expect(p.attackT).toBe(0);
+    // keydown and keyup both arrive before the next frame runs
+    g.input.inject('Space', true);
+    g.input.inject('Space', false);
+    run(g, 0.05, 0.05);
+    expect(p.attackT).toBeGreaterThan(0);
+  });
+
+  it('holding Space keeps swinging', () => {
+    const g = headlessGame();
+    g.paused = false;
+    run(g, 0.5);
+    const p = g.player;
+    let swings = 0, prev = p.attackT;
+    g.input.inject('Space', true);
+    for (let i = 0; i < 40; i++) { run(g, 0.05, 0.05); if (p.attackT > prev) swings++; prev = p.attackT; }
+    g.input.inject('Space', false);
+    expect(swings).toBeGreaterThan(1);
+  });
+});

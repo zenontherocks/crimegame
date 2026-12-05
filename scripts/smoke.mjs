@@ -62,6 +62,9 @@ try {
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+// --cpu-throttle=N slows the page's main thread N times (Chrome DevTools throttling) to mimic a slow machine
+const THROTTLE = Number(process.argv.find((a) => a.startsWith('--cpu-throttle='))?.split('=')[1] ?? 1);
+if (THROTTLE > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
 const problems = [];
 page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
@@ -81,6 +84,7 @@ async function shot(name) { await page.screenshot({ path: join(OUT, `${name}.png
 async function hold(key, ms) { await page.keyboard.down(key); await wait(ms); await page.keyboard.up(key); }
 
 const VERBOSE = process.argv.includes('--verbose');
+let fps = null;
 const results = [];
 let failed = false;
 async function step(name, fn) {
@@ -117,6 +121,12 @@ await step('start a new game', async () => {
   await page.keyboard.press('Escape');
   await until('the street', () => !__gc.ui.get().modal && !__gc.g.paused);
   await shot('02-street');
+  // frames actually drawn in one second on the street (the game clamps each step to 50 ms, so below 20 fps it runs slow)
+  fps = await page.evaluate(() => new Promise((done) => {
+    let n = 0; const t0 = performance.now();
+    const tick = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(tick); else done(n); };
+    requestAnimationFrame(tick);
+  }));
   return state(() => `night ${__gc.g.career.night}, ${__gc.g.career.gang.name}`);
 });
 
@@ -202,27 +212,41 @@ await step('drive', async () => {
 
 await step('raise a wanted level (punch an officer)', async () => {
   await until('a patrol officer on foot', () => __gc.g.chars.some((c) => c.kind === 'police' && !c.vehicle && !c.isDown && !c.despawn), undefined, 30_000);
+  // count the player's hits so a failure says whether the swing happened and what it struck
+  await state(() => {
+    const log = (window.__punch = []);
+    __gc.g.listen('hit', ({ target, by }) => { if (by === __gc.g.player) log.push(target.kind); });
+  });
+  const tries = [];
   for (let i = 0; i < 6; i++) {
-    await state(() => {
+    // each try: the nearest officers in turn, approached from a different side, with a clear line to them
+    const placed = await state((i) => {
       const { g, walkable } = __gc, p = g.player;
-      const cop = g.chars.filter((c) => c.kind === 'police' && !c.vehicle && !c.isDown && !c.despawn)
-        .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      const cops = g.chars.filter((c) => c.kind === 'police' && !c.vehicle && !c.isDown && !c.despawn)
+        .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+      const cop = cops[Math.floor(i / 2) % cops.length];
       for (let k = 0; k < 8; k++) {
-        const a = (k * Math.PI) / 4, x = cop.x + Math.cos(a) * 15, y = cop.y + Math.sin(a) * 15;
-        if (!walkable(x, y)) continue;
+        const a = (((k + i * 3) % 8) * Math.PI) / 4, x = cop.x + Math.cos(a) * 15, y = cop.y + Math.sin(a) * 15;
+        if (!walkable(x, y) || !g.los(x, y, cop.x, cop.y)) continue;
         p.x = x; p.y = y; p.vx = 0; p.vy = 0; p.facing = Math.atan2(cop.y - y, cop.x - x);
         g.cam.snap(x, y);
-        return;
+        return true;
       }
-    });
+      return false;
+    }, i);
+    const hitsBefore = await state(() => window.__punch.length);
     await page.keyboard.press('Space');
-    await wait(450);
-    if (await state(() => __gc.g.wanted.level > 0)) break;
+    await wait(60);
+    const swung = await state(() => __gc.g.player.attackT > 0 || __gc.g.player.cd > 0);
+    await wait(390);
+    const after = await state((n) => ({ wanted: __gc.g.wanted.level, hits: window.__punch.slice(n), stun: __gc.g.player.stun }), hitsBefore);
+    tries.push(`${placed ? 'placed' : 'no room by the officer'}, ${swung ? 'swung' : 'no swing'}, hit [${after.hits.join(', ')}]${after.stun > 0 ? ', stunned' : ''}`);
+    if (after.wanted > 0) break;
   }
   const w = await state(() => ({ level: __gc.g.wanted.level, reason: __gc.g.wanted.reason }));
-  if (w.level < 1) throw new Error('no wanted level after hitting an officer');
+  if (w.level < 1) throw new Error(`no wanted level after hitting an officer (${tries.join('; ')})`);
   await shot('06-wanted');
-  return `★${w.level} (${w.reason})`;
+  return `★${w.level} (${w.reason})${tries.length > 1 ? `; tries: ${tries.join('; ')}` : ''}`;
 });
 
 await step('lose it (hide in a dumpster far from the police)', async () => {
@@ -302,6 +326,7 @@ server.close();
 console.log(`\nSmoke test against ${relative(ROOT, DIST)}/ served at ${BASE}`);
 for (const r of results) console.log(r);
 console.log(`First load: ${shipped.length} files, ${gzKb.toFixed(1)} KB gzipped (budget ${BUDGET_KB} KB)`);
+if (fps !== null) console.log(`Frame rate on the street: ${fps} fps${THROTTLE > 1 ? ` (CPU throttled ${THROTTLE}×)` : ''}`);
 if (gzKb > BUDGET_KB) { failed = true; console.log('✗ over the first-load budget'); }
 if (problems.length) {
   failed = true;

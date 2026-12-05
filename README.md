@@ -102,7 +102,9 @@ npm run smoke
 `/crimegame/` like GitHub Pages, and plays it in headless Chromium: title → new game → walk → a parked car's card →
 the hotwire minigame → drive → punch an officer for a wanted level → hide in a dumpster until it clears → save in
 the safehouse → reload → Continue. It fails on any console error, page error or failed request, or if the gzipped
-first load is over the 350 KB budget. Screenshots go to `smoke-output/`.
+first load is over the 350 KB budget. Screenshots go to `smoke-output/`. The report ends with the frame rate it
+measured on the street; `-- --cpu-throttle=N` slows the page's CPU N times to mimic a slow machine (the steps
+wait in real time, and below 20 fps the game itself runs slower than real time, so expect failures from about 4×).
 
 ### Regenerating the GDD tables
 
