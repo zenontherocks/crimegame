@@ -17,6 +17,7 @@ the current architecture; **P3** is a large addition. GDD B.23 lists the v1 excl
 | Search tell for hiding spots | Per GDD B.8, an officer within 22 units cuffs you over 1.4 s, even in a dumpster: police search around your last known position, so hiding where you were last seen is risky, and nothing warns you | Show an officer checking the spot (a short "searching" pose and sound) so the player can climb out and run, or decide that hidden players cannot be cuffed and update B.8 |
 | Key rebinding | Fixed layout (`BINDINGS` in `src/core/input.ts`), read by physical key position so AZERTY and QWERTZ work | A rebinding screen in Settings, stored in `gutter-crown/settings`; the cards and the controls modal read their labels from the bindings |
 | License | The repository has no license file, so others have no right to reuse the code | The owner picks one and adds `LICENSE` |
+| CI action runtimes | `actions/deploy-pages@v4` and `actions/upload-artifact@v4` (also used inside `actions/upload-pages-artifact@v4`) target Node 20; GitHub's runners run them on Node 24 and log a deprecation warning. They work | Move to releases that target Node 24 once they exist, and confirm the workflow still deploys |
 
 ## P2: features that fit the current architecture
 

@@ -4,7 +4,9 @@ A top-down, free-roam crime sandbox for the desktop browser. Work the streets of
 pockets, steal and drive cars, rob shops, crack safes, recruit a crew, take turf from four rival outfits, and stay
 ahead of police who push back harder with every score. No install, no engine, keyboard-first, saves in your browser.
 
-**Play:** <https://zenontherocks.github.io/crimegame/> (GitHub Pages, deployed by `.github/workflows/deploy.yml`).
+**Play:** <https://zenontherocks.github.io/crimegame/>. `.github/workflows/deploy.yml` publishes every push to the
+default branch that passes the checks to GitHub Pages. Pages has to be turned on once in the repository settings;
+until then the deploy job fails and the link returns 404 (see [`docs/DEPLOY.md`](docs/DEPLOY.md)).
 
 | Document | What it covers |
 |---|---|

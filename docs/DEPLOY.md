@@ -6,7 +6,8 @@ builds with a relative base (`./`), so the same `dist/` works at a domain root, 
 `/crimegame/`, or on a custom domain without rebuilding. The page loads only its own files; `npm run smoke` fails
 if it requests anything from another origin.
 
-The live copy is on GitHub Pages: <https://zenontherocks.github.io/crimegame/>.
+This repository deploys to GitHub Pages at <https://zenontherocks.github.io/crimegame/> once Pages is turned on in
+its settings (step 2 below). If that link returns 404, step 2 has not been done yet.
 
 ## GitHub Pages (the primary host)
 
@@ -46,7 +47,9 @@ a hard-coded branch name. In this repository the default branch is `claude/great
    ```
 
 3. Push to the default branch, or run the workflow by hand. When the `deploy` job finishes, the game is at
-   `https://OWNER.github.io/REPO/`. The job's summary links to it.
+   `https://OWNER.github.io/REPO/`. The job's summary links to it. If a run's `deploy` job already failed because
+   Pages was off, open that run in the Actions tab and choose **Re-run failed jobs**. This works within a day,
+   while the uploaded site is kept (`retention-days: 1`); after that, run the workflow again.
 
 ### Custom domain
 
@@ -88,7 +91,7 @@ To check a build before uploading it, run `npm run preview` (serves `dist/` at <
 
 | Symptom | Cause and fix |
 |---|---|
-| The `deploy` job fails with a 404 and asks you to make sure Pages is enabled | Pages is off, or its source is not GitHub Actions. See step 2 above. |
+| The `deploy` job fails with `Failed to create deployment (status: 404)` … `Ensure GitHub Pages has been enabled` | Pages is off, or its source is not GitHub Actions. See step 2 above, then re-run the failed job. |
 | The `deploy` job says the branch is not allowed to deploy to `github-pages` because of environment protection rules | Only listed branches may deploy. Add the branch under **Settings → Environments → github-pages → Deployment branches and tags**. This happens after changing the default branch. |
 | The site 404s right after Pages is turned on | The first deploy has not finished yet. Check the Actions tab. |
 | The page is blank and its `.js` or `.css` requests fail | The upload is incomplete, or the host rewrites asset requests to `index.html`. The asset paths are relative to `index.html`, so upload the whole `dist/` folder as it is. |
